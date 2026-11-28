@@ -1,0 +1,262 @@
+@import "tailwindcss";
+
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/ibm-plex-sans";
+@import "@fontsource-variable/newsreader";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* ==========================================================================
+   Forme Workbench Shell Tokens (--studio-*)
+   Strictly isolated from [data-forme-preview] (--fm-*) preview tokens.
+   ========================================================================== */
+:root,
+[data-studio-theme="light"] {
+  color-scheme: light;
+  --studio-canvas: #f4f6f9;
+  --studio-surface: #ffffff;
+  --studio-surface-muted: #f8fafc;
+  --studio-elevated: #ffffff;
+  --studio-hover: #f1f5f9;
+  --studio-border: #e2e8f0;
+  --studio-border-strong: #cbd5e1;
+  --studio-fg: #0f172a;
+  --studio-fg-muted: #475569;
+  --studio-fg-subtle: #64748b;
+  --studio-accent: #4f46e5;
+  --studio-accent-hover: #4338ca;
+  --studio-accent-fg: #ffffff;
+  --studio-accent-soft: #eef2ff;
+  --studio-accent-soft-fg: #3730a3;
+  --studio-ring: rgba(79, 70, 229, 0.35);
+  --studio-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --studio-shadow-md: 0 6px 18px -4px rgba(15, 23, 42, 0.08);
+  --studio-shadow-lg: 0 20px 44px -12px rgba(15, 23, 42, 0.14);
+}
+
+[data-studio-theme="dark"] {
+  color-scheme: dark;
+  --studio-canvas: #090d16;
+  --studio-surface: #111827;
+  --studio-surface-muted: #161f32;
+  --studio-elevated: #1e293b;
+  --studio-hover: #1f2937;
+  --studio-border: #253147;
+  --studio-border-strong: #374762;
+  --studio-fg: #f8fafc;
+  --studio-fg-muted: #94a3b8;
+  --studio-fg-subtle: #64748b;
+  --studio-accent: #6366f1;
+  --studio-accent-hover: #818cf8;
+  --studio-accent-fg: #ffffff;
+  --studio-accent-soft: rgba(99, 102, 241, 0.16);
+  --studio-accent-soft-fg: #c7d2fe;
+  --studio-ring: rgba(129, 140, 248, 0.42);
+  --studio-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --studio-shadow-md: 0 8px 20px -4px rgba(0, 0, 0, 0.48);
+  --studio-shadow-lg: 0 24px 48px -12px rgba(0, 0, 0, 0.65);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family:
+    'Inter Variable',
+    'PingFang SC',
+    'Hiragino Sans GB',
+    'Microsoft YaHei',
+    'Noto Sans SC',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ==========================================================================
+   Scoped Live Preview Surface ([data-forme-preview])
+   ========================================================================== */
+[data-forme-preview] {
+  background-color: var(--fm-canvas);
+  color: var(--fm-fg);
+  font-family: var(--fm-font-sans);
+  font-size: var(--fm-text-base);
+  line-height: var(--fm-leading-body);
+  transition:
+    background-color var(--fm-duration-base) var(--fm-ease),
+    color var(--fm-duration-base) var(--fm-ease);
+}
+
+/* Surface Paradigm Contracts */
+[data-forme-preview] .fm-surface-card,
+[data-forme-preview] [data-fm-surface] {
+  background-color: var(--fm-surface);
+  color: var(--fm-fg);
+  border-radius: var(--fm-radius-card);
+  border-style: solid;
+  border-width: var(--fm-border-width);
+  border-color: var(--fm-border);
+  box-shadow: var(--fm-shadow-sm);
+  transition:
+    transform var(--fm-duration-fast) var(--fm-ease),
+    box-shadow var(--fm-duration-base) var(--fm-ease),
+    border-color var(--fm-duration-fast) var(--fm-ease),
+    background-color var(--fm-duration-base) var(--fm-ease);
+}
+
+[data-forme-preview][data-paradigm="bordered"] .fm-surface-card,
+[data-forme-preview][data-paradigm="bordered"] [data-fm-surface] {
+  background-color: var(--fm-surface);
+  border-width: max(1px, var(--fm-border-width));
+  border-color: var(--fm-border);
+  box-shadow: var(--fm-shadow-sm);
+}
+
+[data-forme-preview][data-paradigm="elevated"] .fm-surface-card,
+[data-forme-preview][data-paradigm="elevated"] [data-fm-surface] {
+  background-color: var(--fm-elevated);
+  border-color: color-mix(in srgb, var(--fm-border) 55%, transparent);
+  box-shadow: var(--fm-shadow-md);
+}
+
+[data-forme-preview][data-paradigm="flat"] .fm-surface-card,
+[data-forme-preview][data-paradigm="flat"] [data-fm-surface] {
+  background-color: var(--fm-surface);
+  border-color: color-mix(in srgb, var(--fm-border) 65%, transparent);
+  box-shadow: none;
+}
+
+[data-forme-preview][data-paradigm="tinted"] .fm-surface-card,
+[data-forme-preview][data-paradigm="tinted"] [data-fm-surface] {
+  background-color: color-mix(in srgb, var(--fm-surface) 92%, var(--fm-primary-soft));
+  border-color: color-mix(in srgb, var(--fm-primary) 16%, var(--fm-border));
+  box-shadow: var(--fm-shadow-sm);
+}
+
+[data-forme-preview][data-paradigm="glass"] .fm-surface-card,
+[data-forme-preview][data-paradigm="glass"] [data-fm-surface] {
+  background-color: var(--fm-surface-glass);
+  backdrop-filter: blur(var(--fm-backdrop-blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--fm-backdrop-blur)) saturate(160%);
+  border-color: color-mix(in srgb, var(--fm-border-strong) 48%, transparent);
+  box-shadow: var(--fm-shadow-md);
+}
+
+[data-forme-preview][data-paradigm="brutalist"] .fm-surface-card,
+[data-forme-preview][data-paradigm="brutalist"] [data-fm-surface] {
+  background-color: var(--fm-surface);
+  border-width: max(2px, var(--fm-border-width));
+  border-color: var(--fm-border-strong);
+  box-shadow: var(--fm-shadow-md);
+}
+
+/* Interactive motion micro-feedback */
+[data-forme-preview] .fm-interactive:hover {
+  transform: translateY(var(--fm-hover-lift, 0px));
+}
+
+[data-forme-preview] .fm-interactive:active {
+  transform: scale(var(--fm-active-scale, 1));
+}
+
+/* Scoped Focus Ring Styles */
+[data-forme-preview] .fm-focus:focus-visible,
+[data-forme-preview] button:focus-visible,
+[data-forme-preview] input:focus-visible,
+[data-forme-preview] select:focus-visible,
+[data-forme-preview] textarea:focus-visible,
+[data-forme-preview] [tabindex]:focus-visible {
+  outline: none;
+}
+
+[data-forme-preview][data-focus-ring="offset"] .fm-focus:focus-visible,
+[data-forme-preview][data-focus-ring="offset"] button:focus-visible,
+[data-forme-preview][data-focus-ring="offset"] input:focus-visible,
+[data-forme-preview][data-focus-ring="offset"] select:focus-visible,
+[data-forme-preview][data-focus-ring="offset"] textarea:focus-visible,
+[data-forme-preview][data-focus-ring="offset"] [tabindex]:focus-visible {
+  outline: 2px solid var(--fm-focus-ring);
+  outline-offset: 2px;
+}
+
+[data-forme-preview][data-focus-ring="glow"] .fm-focus:focus-visible,
+[data-forme-preview][data-focus-ring="glow"] button:focus-visible,
+[data-forme-preview][data-focus-ring="glow"] input:focus-visible,
+[data-forme-preview][data-focus-ring="glow"] select:focus-visible,
+[data-forme-preview][data-focus-ring="glow"] textarea:focus-visible,
+[data-forme-preview][data-focus-ring="glow"] [tabindex]:focus-visible {
+  box-shadow: var(--fm-focus-shadow);
+}
+
+[data-forme-preview][data-focus-ring="double"] .fm-focus:focus-visible,
+[data-forme-preview][data-focus-ring="double"] button:focus-visible,
+[data-forme-preview][data-focus-ring="double"] input:focus-visible,
+[data-forme-preview][data-focus-ring="double"] select:focus-visible,
+[data-forme-preview][data-focus-ring="double"] textarea:focus-visible,
+[data-forme-preview][data-focus-ring="double"] [tabindex]:focus-visible {
+  box-shadow: 0 0 0 2px var(--fm-surface), 0 0 0 4px var(--fm-focus-ring);
+}
+
+/* Keyframes & Skeleton Animations */
+@keyframes fm-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes fm-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.48;
+  }
+}
+
+@keyframes fm-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.fm-skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--fm-subtle) 25%,
+    color-mix(in srgb, var(--fm-border) 45%, var(--fm-subtle)) 50%,
+    var(--fm-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: fm-shimmer 1.6s ease-in-out infinite;
+}
+
+.fm-skeleton-pulse {
+  background-color: var(--fm-subtle);
+  animation: fm-pulse 1.5s ease-in-out infinite;
+}
+
+.fm-spin {
+  animation: fm-spin 0.9s linear infinite;
+}
+
+/* CJK & Numeric Typography Utilities */
+.fm-tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.fm-cjk-text {
+  line-height: var(--fm-leading-body, 1.65);
+  line-break: strict;
+  overflow-wrap: break-word;
+  text-autospace: normal;
+}

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180" fill="none">
+  <defs>
+    <linearGradient id="bg-grad" x1="18" y1="12" x2="162" y2="168" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#17233A" />
+      <stop offset="100%" stop-color="#0B1120" />
+    </linearGradient>
+    <linearGradient id="diamond-grad" x1="97" y1="103" x2="134" y2="140" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA" />
+      <stop offset="100%" stop-color="#22D3EE" />
+    </linearGradient>
+  </defs>
+  <rect width="180" height="180" fill="url(#bg-grad)" />
+  <g stroke="#E2E8F0" stroke-opacity="0.11" stroke-width="1.25">
+    <line x1="48" y1="0" x2="48" y2="180" />
+    <line x1="73" y1="0" x2="73" y2="180" />
+    <line x1="132" y1="0" x2="132" y2="180" />
+    <line x1="0" y1="45" x2="180" y2="45" />
+    <line x1="0" y1="83" x2="180" y2="83" />
+    <line x1="0" y1="135" x2="180" y2="135" />
+  </g>
+  <rect x="14" y="14" width="152" height="152" rx="34" stroke="#94A3B8" stroke-opacity="0.22" stroke-width="1.5" />
+  <path
+    fill="#F8FAFC"
+    d="M48 49C48 46.7909 49.7909 45 52 45H128C130.209 45 132 46.7909 132 49V63.5C132 65.7091 130.209 67.5 128 67.5H73V83H101.5C103.709 83 105.5 84.7909 105.5 87V98.5C105.5 100.709 103.709 102.5 101.5 102.5H73V131C73 133.209 71.2091 135 69 135H52C49.7909 135 48 133.209 48 131V49Z"
+  />
+  <path fill="url(#diamond-grad)" d="M115.5 102.5L133.5 120.5L115.5 138.5L97.5 120.5L115.5 102.5Z" />
+  <path fill="#FFFFFF" fill-opacity="0.32" d="M115.5 102.5L115.5 120.5L97.5 120.5L115.5 102.5Z" />
+</svg>
