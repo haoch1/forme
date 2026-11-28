@@ -107,12 +107,12 @@
 
 /* Studio Artboard Dot Grid */
 .studio-dot-grid {
-  background-image: radial-gradient(circle, rgba(9, 9, 11, 0.09) 1px, transparent 1px);
+  background-image: radial-gradient(circle, rgba(9, 9, 11, 0.05) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
 [data-studio-theme="dark"] .studio-dot-grid {
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
 }
 
 /* Subtle Studio Entry Animations */

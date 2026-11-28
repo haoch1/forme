@@ -11,7 +11,6 @@ import {
   Palette,
   RotateCcw,
   Search,
-  ShieldCheck,
   Type,
   Upload,
   Wand2,
@@ -68,6 +67,7 @@ export function InspectorPanel({
   const activePillar = useFormeStore((s) => s.activePillar);
   const updateConfig = useFormeStore((s) => s.updateConfig);
   const applyPreset = useFormeStore((s) => s.applyPreset);
+  const randomize = useFormeStore((s) => s.randomize);
   const resetToPreset = useFormeStore((s) => s.resetToPreset);
   const importConfigJson = useFormeStore((s) => s.importConfigJson);
   const setViewState = useFormeStore((s) => s.setViewState);
@@ -297,6 +297,7 @@ export function InspectorPanel({
             config={config}
             updateConfig={updateConfig}
             applyPreset={applyPreset}
+            onRandomize={randomize}
             onEcosystemSelect={(ecosystem) => setViewState({ exportFormat: ecosystem })}
             onSwitchToExpert={() => setViewState({ inspectorMode: 'expert' })}
           />
@@ -355,7 +356,7 @@ export function InspectorPanel({
 
           {/* Right Scrollable Pillar Content */}
           <div className="flex flex-1 min-w-0 flex-col overflow-hidden">
-            <div className="shrink-0 border-b border-[var(--studio-border)] bg-[var(--studio-surface)] px-3.5 py-2.5">
+            <div className="shrink-0 border-b border-[var(--studio-border)] bg-[var(--studio-surface)] px-3 py-2.5">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-[12.5px] font-semibold text-[var(--studio-fg)]">
                   {activePillarMeta.label}
@@ -369,7 +370,7 @@ export function InspectorPanel({
               </p>
             </div>
 
-            <div className="flex-1 min-h-0 overflow-y-auto p-3.5">
+            <div className="flex-1 min-h-0 overflow-y-auto p-3">
               {activePillar === 'presets' && (
                 <PresetsPillar
                   config={config}
@@ -429,8 +430,8 @@ export function InspectorPanel({
         </div>
       )}
 
-      {/* Sticky Inspector Footer */}
-      <div className="shrink-0 space-y-2 border-t border-[var(--studio-border)] bg-[var(--studio-surface-muted)] p-3">
+      {/* Quiet Sticky Inspector Footer */}
+      <div className="shrink-0 space-y-2 border-t border-[var(--studio-border)] bg-[var(--studio-surface)] px-3 py-2.5">
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
@@ -439,23 +440,33 @@ export function InspectorPanel({
               onCloseMobile?.();
             }}
             title="点击前往「令牌审计」查看双模式 WCAG 2.1 + APCA 明细"
-            className={clsx(
-              'inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11.5px] font-medium transition-opacity cursor-pointer hover:opacity-85',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]',
-              wcagHealthy
-                ? 'border-[var(--studio-success-border)] bg-[var(--studio-success-bg)] text-[var(--studio-success-fg)]'
-                : 'border-[var(--studio-warning-border)] bg-[var(--studio-warning-bg)] text-[var(--studio-warning-fg)]',
-            )}
+            className="inline-flex items-center gap-1.5 rounded px-1 py-0.5 text-[11.5px] font-medium text-[var(--studio-fg)] transition-colors hover:bg-[var(--studio-hover)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]"
           >
-            <ShieldCheck size={13} />
+            <span
+              aria-hidden="true"
+              className={clsx(
+                'h-1.5 w-1.5 shrink-0 rounded-full',
+                wcagHealthy ? 'bg-emerald-500' : 'bg-amber-500',
+              )}
+            />
             <span className="tabular-nums">
-              WCAG {audit.score}分 · {audit.target}
+              WCAG {audit.score} · {audit.target}
+            </span>
+            <span className="text-[var(--studio-fg-subtle)] tabular-nums">
+              ({audit.passedCount}/{audit.totalCount})
             </span>
           </button>
 
-          <span className="text-[11px] text-[var(--studio-fg-subtle)] tabular-nums">
-            通过 {audit.passedCount}/{audit.totalCount} 项
-          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setViewState({ activeTab: 'tokens' });
+              onCloseMobile?.();
+            }}
+            className="text-[11px] text-[var(--studio-fg-subtle)] hover:text-[var(--studio-fg)] transition-colors cursor-pointer"
+          >
+            对比度审计 →
+          </button>
         </div>
 
         <div className="grid grid-cols-3 gap-1.5">
@@ -465,31 +476,31 @@ export function InspectorPanel({
               setImportError(null);
               setImportOpen(true);
             }}
-            className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface)] px-2 text-[11.5px] font-medium text-[var(--studio-fg)] transition-colors hover:border-[var(--studio-border-strong)] hover:bg-[var(--studio-hover)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]"
+            className="inline-flex h-7 items-center justify-center gap-1.5 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface)] px-2 text-[11.5px] font-medium text-[var(--studio-fg-muted)] transition-colors hover:border-[var(--studio-border-strong)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-fg)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]"
           >
-            <FileJson size={13} className="shrink-0 text-[var(--studio-fg-muted)]" />
-            <span className="whitespace-nowrap">导入 JSON</span>
+            <FileJson size={12.5} className="shrink-0" />
+            <span className="whitespace-nowrap">导入</span>
           </button>
 
           <button
             type="button"
             onClick={() => void handleCopyShareLink()}
             className={clsx(
-              'inline-flex h-8 items-center justify-center gap-1.5 rounded-md border px-2 text-[11.5px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]',
+              'inline-flex h-7 items-center justify-center gap-1.5 rounded-md border px-2 text-[11.5px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]',
               shareCopied
                 ? 'border-[var(--studio-success-border)] bg-[var(--studio-success-bg)] text-[var(--studio-success-fg)]'
-                : 'border-[var(--studio-border)] bg-[var(--studio-surface)] text-[var(--studio-fg)] hover:border-[var(--studio-border-strong)] hover:bg-[var(--studio-hover)]',
+                : 'border-[var(--studio-border)] bg-[var(--studio-surface)] text-[var(--studio-fg-muted)] hover:border-[var(--studio-border-strong)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-fg)]',
             )}
           >
             {shareCopied ? (
               <>
-                <Check size={13} className="shrink-0" />
+                <Check size={12.5} className="shrink-0" />
                 <span className="whitespace-nowrap">已复制</span>
               </>
             ) : (
               <>
-                <Link2 size={13} className="shrink-0 text-[var(--studio-fg-muted)]" />
-                <span className="whitespace-nowrap">分享链接</span>
+                <Link2 size={12.5} className="shrink-0" />
+                <span className="whitespace-nowrap">分享</span>
               </>
             )}
           </button>
@@ -497,11 +508,11 @@ export function InspectorPanel({
           <button
             type="button"
             onClick={handleResetPreset}
-            className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface)] px-2 text-[11.5px] font-medium text-[var(--studio-fg)] transition-colors hover:border-[var(--studio-border-strong)] hover:bg-[var(--studio-hover)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]"
+            className="inline-flex h-7 items-center justify-center gap-1.5 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface)] px-2 text-[11.5px] font-medium text-[var(--studio-fg-muted)] transition-colors hover:border-[var(--studio-border-strong)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-fg)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]"
           >
-            <RotateCcw size={13} className="shrink-0 text-[var(--studio-fg-muted)]" />
+            <RotateCcw size={12.5} className="shrink-0" />
             <span className="whitespace-nowrap">
-              {resetFlash ? '已重置' : '重置预设'}
+              {resetFlash ? '已重置' : '重置'}
             </span>
           </button>
         </div>

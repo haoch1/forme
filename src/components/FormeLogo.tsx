@@ -59,8 +59,14 @@ export function FormeLogo({
         fill="#FAFAFA"
         d="M17 17.5C17 16.6716 17.6716 16 18.5 16H45.5C46.3284 16 47 16.6716 47 17.5V22.5C47 23.3284 46.3284 24 45.5 24H26V29.5H36C36.8284 29.5 37.5 30.1716 37.5 31V35C37.5 35.8284 36.8284 36.5 36 36.5H26V46.5C26 47.3284 25.3284 48 24.5 48H18.5C17.6716 48 17 47.3284 17 46.5V17.5Z"
       />
-      <path fill={accentColor} d="M41 36.5L47.5 43L41 49.5L34.5 43L41 36.5Z" />
-      <path fill="#FFFFFF" fillOpacity="0.30" d="M41 36.5L41 43L34.5 43L41 36.5Z" />
+      <path
+        fill={accentColor}
+        stroke="#FAFAFA"
+        strokeOpacity="0.24"
+        strokeWidth="1.2"
+        d="M41 36.5L47.5 43L41 49.5L34.5 43L41 36.5Z"
+      />
+      <path fill="#FFFFFF" fillOpacity="0.34" d="M41 36.5L41 43L34.5 43L41 36.5Z" />
     </svg>
   );
 }

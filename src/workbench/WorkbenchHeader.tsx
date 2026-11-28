@@ -10,12 +10,9 @@ import {
   Info,
   Maximize2,
   Monitor,
-  Moon,
   Redo2,
-  Shuffle,
   SlidersHorizontal,
   Smartphone,
-  Sun,
   SunMoon,
   Tablet,
   Terminal,
@@ -96,10 +93,8 @@ export function WorkbenchHeader({
   const historyFuture = useFormeStore((s) => s.historyFuture);
 
   const applyPreset = useFormeStore((s) => s.applyPreset);
-  const updateConfig = useFormeStore((s) => s.updateConfig);
   const undo = useFormeStore((s) => s.undo);
   const redo = useFormeStore((s) => s.redo);
-  const randomize = useFormeStore((s) => s.randomize);
   const setViewState = useFormeStore((s) => s.setViewState);
 
   const [specCopied, setSpecCopied] = useState(false);
@@ -124,9 +119,9 @@ export function WorkbenchHeader({
   return (
     <Tooltip.Provider delayDuration={250}>
       <header className="shrink-0 border-b border-[var(--studio-border)] bg-[var(--studio-surface)] text-[var(--studio-fg)] text-[13px] select-none">
-        <div className="flex min-h-[50px] xl:h-[50px] min-w-0 flex-wrap xl:flex-nowrap items-center justify-between gap-2 px-3 py-1.5 xl:py-0">
-          {/* Zone 1 (Left): Mobile Drawer Trigger + Brand + / + Ghost Preset Switcher */}
-          <div className="flex items-center gap-1.5 min-w-0 shrink-0">
+        <div className="flex min-h-[50px] xl:h-[50px] min-w-0 flex-wrap xl:flex-nowrap items-center justify-between gap-2 px-3 py-1 xl:py-0">
+          {/* Zone 1 (Left): Mobile Drawer Trigger + Brand + Subtle v2 + Mobile-only Preset Pill */}
+          <div className="flex items-center gap-2 min-w-0 shrink-0">
             <button
               type="button"
               aria-label="打开配置面板"
@@ -138,99 +133,79 @@ export function WorkbenchHeader({
 
             <div className="flex items-center gap-2 shrink-0">
               <FormeLogo size="sm" accentColor={accentColor} />
-              <span className="text-[14px] font-semibold tracking-tight text-[var(--studio-fg)]">
-                Forme
-              </span>
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-[14px] font-semibold tracking-tight text-[var(--studio-fg)]">
+                  Forme
+                </span>
+                <span className="text-[11px] font-medium text-[var(--studio-fg-subtle)]">
+                  v2
+                </span>
+              </div>
             </div>
 
-            <span
-              aria-hidden="true"
-              className="text-[var(--studio-fg-subtle)]/60 font-light select-none px-0.5"
-            >
-              /
-            </span>
+            {/* Mobile-only Preset Switcher (desktop uses Left Inspector) */}
+            <div className="lg:hidden">
+              <DropdownMenu.Root>
+                <DropdownMenu.Trigger asChild>
+                  <button
+                    type="button"
+                    aria-label="快速切换设计系统预设"
+                    className="inline-flex h-7 max-w-[136px] items-center gap-1.5 rounded-md border border-[var(--studio-border)] px-2 text-[12px] font-medium text-[var(--studio-fg)] transition-colors hover:bg-[var(--studio-hover)] cursor-pointer"
+                  >
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full ring-1 ring-black/15 dark:ring-white/20"
+                      style={{ backgroundColor: accentColor }}
+                    />
+                    <span className="truncate">{activePreset?.name ?? '自定义'}</span>
+                    <ChevronDown size={12.5} className="shrink-0 text-[var(--studio-fg-subtle)]" />
+                  </button>
+                </DropdownMenu.Trigger>
 
-            {/* Ghost Preset Quick Switcher */}
-            <DropdownMenu.Root>
-              <DropdownMenu.Trigger asChild>
-                <button
-                  type="button"
-                  aria-label="快速切换设计系统预设"
-                  className="inline-flex h-7 max-w-[144px] 2xl:max-w-[180px] items-center gap-1.5 rounded-md border border-transparent px-2 text-[12px] font-medium text-[var(--studio-fg)] transition-colors hover:border-[var(--studio-border)] hover:bg-[var(--studio-hover)] data-[state=open]:border-[var(--studio-border-strong)] data-[state=open]:bg-[var(--studio-hover)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]"
-                >
-                  <span
-                    className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/15 dark:ring-white/20"
-                    style={{ backgroundColor: accentColor }}
-                  />
-                  <span className="truncate">{activePreset?.name ?? '自定义预设'}</span>
-                  <ChevronDown size={13} className="shrink-0 text-[var(--studio-fg-subtle)]" />
-                </button>
-              </DropdownMenu.Trigger>
-
-              <DropdownMenu.Portal>
-                <DropdownMenu.Content
-                  align="start"
-                  sideOffset={6}
-                  className="z-[70] w-80 max-h-[70vh] overflow-y-auto rounded-lg border border-[var(--studio-border-strong)] bg-[var(--studio-elevated)] p-1.5 text-[var(--studio-fg)] shadow-[var(--studio-shadow-lg)] studio-pop-in"
-                >
-                  <div className="px-2 py-1 text-[11px] font-medium text-[var(--studio-fg-subtle)]">
-                    快速切换设计系统预设 (12 套)
-                  </div>
-                  {PRESETS.map((preset) => {
-                    const selected = preset.id === config.meta.presetId;
-                    const swatchHex = oklchToSrgbHex(preset.config.color.primary);
-                    return (
-                      <DropdownMenu.Item
-                        key={preset.id}
-                        onSelect={() => applyPreset(preset.id)}
-                        className={clsx(
-                          'flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[12.5px] outline-none cursor-pointer',
-                          selected
-                            ? 'bg-[var(--studio-accent-soft)] text-[var(--studio-accent-soft-fg)]'
-                            : 'hover:bg-[var(--studio-hover)] focus:bg-[var(--studio-hover)]',
-                        )}
-                      >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="flex items-center -space-x-1 shrink-0">
+                <DropdownMenu.Portal>
+                  <DropdownMenu.Content
+                    align="start"
+                    sideOffset={6}
+                    className="z-[70] w-72 max-h-[70vh] overflow-y-auto rounded-lg border border-[var(--studio-border-strong)] bg-[var(--studio-elevated)] p-1.5 text-[var(--studio-fg)] shadow-[var(--studio-shadow-lg)] studio-pop-in"
+                  >
+                    <div className="px-2 py-1 text-[11px] font-medium text-[var(--studio-fg-subtle)]">
+                      切换设计系统预设
+                    </div>
+                    {PRESETS.map((preset) => {
+                      const selected = preset.id === config.meta.presetId;
+                      const swatchHex = oklchToSrgbHex(preset.config.color.primary);
+                      return (
+                        <DropdownMenu.Item
+                          key={preset.id}
+                          onSelect={() => applyPreset(preset.id)}
+                          className={clsx(
+                            'flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[12.5px] outline-none cursor-pointer',
+                            selected
+                              ? 'bg-[var(--studio-accent-soft)] text-[var(--studio-accent-soft-fg)] font-medium'
+                              : 'hover:bg-[var(--studio-hover)] focus:bg-[var(--studio-hover)]',
+                          )}
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
                             <span
-                              className="h-3.5 w-3.5 rounded-full border border-white/80 shadow-xs"
+                              className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/10 dark:ring-white/15"
                               style={{ backgroundColor: swatchHex }}
                             />
-                            <span
-                              className={clsx(
-                                'h-3.5 w-3.5 rounded-full border border-black/15 dark:border-white/20',
-                                preset.config.color.mode === 'dark'
-                                  ? 'bg-zinc-900'
-                                  : 'bg-zinc-100',
-                              )}
-                            />
-                          </span>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-medium truncate">{preset.name}</span>
-                              <span className="text-[10.5px] opacity-70 truncate">
-                                {preset.englishName}
-                              </span>
-                            </div>
-                            <p className="text-[10.5px] text-[var(--studio-fg-subtle)] truncate max-w-[210px]">
-                              {preset.lineage}
-                            </p>
+                            <span className="truncate">{preset.name}</span>
                           </div>
-                        </div>
-                        {selected && <Check size={14} className="shrink-0" />}
-                      </DropdownMenu.Item>
-                    );
-                  })}
-                </DropdownMenu.Content>
-              </DropdownMenu.Portal>
-            </DropdownMenu.Root>
+                          {selected && <Check size={13.5} className="shrink-0" />}
+                        </DropdownMenu.Item>
+                      );
+                    })}
+                  </DropdownMenu.Content>
+                </DropdownMenu.Portal>
+              </DropdownMenu.Root>
+            </div>
           </div>
 
-          {/* Zone 2 (Center): 5 Workspace Tabs */}
+          {/* Zone 2 (Center): Vercel / Linear Minimal Underline Workspace Tabs */}
           <nav
             role="tablist"
             aria-label="工作台视图切换"
-            className="order-3 xl:order-2 flex w-full xl:w-auto min-w-0 items-center justify-start xl:justify-center gap-0.5 overflow-x-auto rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface-muted)] p-0.5"
+            className="order-3 xl:order-2 flex w-full xl:w-auto xl:h-full min-w-0 items-center justify-start xl:justify-center gap-1 overflow-x-auto border-t border-[var(--studio-border)] xl:border-t-0"
           >
             {WORKBENCH_TABS.map((tab) => {
               const active = tab.id === activeTab;
@@ -242,27 +217,35 @@ export function WorkbenchHeader({
                     aria-selected={active}
                     onClick={() => setViewState({ activeTab: tab.id })}
                     className={clsx(
-                      'h-7 shrink-0 whitespace-nowrap rounded-[6px] px-2.5 text-[12px] font-medium transition-colors cursor-pointer',
+                      'group relative inline-flex h-9 xl:h-full shrink-0 items-center whitespace-nowrap px-1.5 text-[13px] transition-colors cursor-pointer',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]',
                       active
-                        ? 'bg-[var(--studio-surface)] text-[var(--studio-fg)] shadow-[var(--studio-shadow-sm)]'
-                        : 'text-[var(--studio-fg-muted)] hover:text-[var(--studio-fg)] hover:bg-[var(--studio-hover)]/60',
+                        ? 'font-medium text-[var(--studio-fg)]'
+                        : 'font-normal text-[var(--studio-fg-muted)] hover:text-[var(--studio-fg)]',
                     )}
                   >
-                    {tab.label}
+                    <span className="rounded-md px-2 py-1 transition-colors group-hover:bg-[var(--studio-hover)]/75">
+                      {tab.label}
+                    </span>
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-[var(--studio-fg)]"
+                      />
+                    )}
                   </button>
                 </HeaderTooltip>
               );
             })}
           </nav>
 
-          {/* Zone 3 (Right): Viewport + Split | History + Randomize | Modes | Cmd/About | CTAs */}
-          <div className="order-2 xl:order-3 flex items-center gap-1 shrink-0">
-            {/* Compact Viewport Segmented Group */}
+          {/* Zone 3 (Right): Viewport + Split | Undo / Redo | ⌘K + Theme + Info | CTAs */}
+          <div className="order-2 xl:order-3 flex items-center gap-1.5 shrink-0">
+            {/* Viewport Icons */}
             <div
               role="group"
               aria-label="预览视口宽度"
-              className="hidden md:flex items-center rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface-muted)] p-0.5 shrink-0"
+              className="hidden md:flex items-center gap-0.5 shrink-0"
             >
               {VIEWPORT_OPTIONS.map((vp) => {
                 const Icon = VIEWPORT_ICONS[vp.id];
@@ -275,15 +258,14 @@ export function WorkbenchHeader({
                       aria-pressed={active}
                       onClick={() => setViewState({ viewport: vp.id })}
                       className={clsx(
-                        'inline-flex h-6.5 items-center gap-1 rounded-[5px] px-1.5 2xl:px-2 text-[11.5px] font-medium transition-colors cursor-pointer whitespace-nowrap',
+                        'inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors cursor-pointer',
                         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]',
                         active
-                          ? 'bg-[var(--studio-surface)] text-[var(--studio-fg)] shadow-[var(--studio-shadow-sm)]'
-                          : 'text-[var(--studio-fg-muted)] hover:text-[var(--studio-fg)]',
+                          ? 'bg-[var(--studio-accent-soft)] text-[var(--studio-fg)]'
+                          : 'text-[var(--studio-fg-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-fg)]',
                       )}
                     >
-                      <Icon size={13} />
-                      <span className="hidden 2xl:inline">{vp.label}</span>
+                      <Icon size={14} />
                     </button>
                   </HeaderTooltip>
                 );
@@ -306,12 +288,12 @@ export function WorkbenchHeader({
                   aria-pressed={splitCompare && splitSupported}
                   onClick={() => setViewState({ splitCompare: !splitCompare })}
                   className={clsx(
-                    'inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-1.5 2xl:px-2 text-[12px] font-medium transition-colors whitespace-nowrap',
+                    'inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[12px] font-medium transition-colors whitespace-nowrap',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]',
                     !splitSupported
-                      ? 'text-[var(--studio-fg-subtle)] opacity-40 cursor-not-allowed'
+                      ? 'text-[var(--studio-fg-subtle)] opacity-35 cursor-not-allowed'
                       : splitCompare
-                        ? 'bg-[var(--studio-accent-soft)] text-[var(--studio-accent-soft-fg)] ring-1 ring-[var(--studio-border-strong)] cursor-pointer'
+                        ? 'bg-[var(--studio-accent-soft)] text-[var(--studio-fg)] ring-1 ring-[var(--studio-border-strong)] cursor-pointer'
                         : 'text-[var(--studio-fg-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-fg)] cursor-pointer',
                   )}
                 >
@@ -323,10 +305,10 @@ export function WorkbenchHeader({
 
             <span
               aria-hidden="true"
-              className="hidden md:block h-4 w-px bg-[var(--studio-border)] mx-0.5 shrink-0"
+              className="hidden md:block h-4 w-px bg-[var(--studio-border)] shrink-0"
             />
 
-            {/* Ghost Undo / Redo / Randomize */}
+            {/* Undo / Redo */}
             <div className="flex items-center gap-0.5 shrink-0">
               <HeaderTooltip label="撤销上一步" shortcut="⌘Z">
                 <span className="inline-flex">
@@ -355,77 +337,14 @@ export function WorkbenchHeader({
                   </button>
                 </span>
               </HeaderTooltip>
-
-              <HeaderTooltip label="灵感随机生成和谐配色与材质">
-                <button
-                  type="button"
-                  aria-label="灵感随机生成和谐配色与材质"
-                  onClick={randomize}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--studio-fg-muted)] transition-colors hover:bg-[var(--studio-hover)] hover:text-[var(--studio-fg)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]"
-                >
-                  <Shuffle size={14} />
-                </button>
-              </HeaderTooltip>
             </div>
 
             <span
               aria-hidden="true"
-              className="h-4 w-px bg-[var(--studio-border)] mx-0.5 shrink-0"
+              className="h-4 w-px bg-[var(--studio-border)] shrink-0"
             />
 
-            {/* Ghost Preview Mode + Studio Shell Theme Toggles */}
-            <div className="flex items-center gap-0.5 shrink-0">
-              <HeaderTooltip
-                label={`切换预览画布明暗（当前：${config.color.mode === 'light' ? '亮色' : '暗色'}）`}
-              >
-                <button
-                  type="button"
-                  aria-label={`切换预览画布明暗（当前为${config.color.mode === 'light' ? '亮色' : '暗色'}）`}
-                  onClick={() =>
-                    updateConfig({
-                      color: { mode: config.color.mode === 'light' ? 'dark' : 'light' },
-                    })
-                  }
-                  className="inline-flex h-7 items-center gap-1 rounded-md px-1.5 2xl:px-2 text-[11.5px] font-medium text-[var(--studio-fg-muted)] transition-colors hover:bg-[var(--studio-hover)] hover:text-[var(--studio-fg)] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]"
-                >
-                  {config.color.mode === 'light' ? (
-                    <Sun size={14} className="text-amber-500" />
-                  ) : (
-                    <Moon size={14} className="text-zinc-300" />
-                  )}
-                  <span className="hidden 2xl:inline">
-                    预览:{config.color.mode === 'light' ? '亮' : '暗'}
-                  </span>
-                </button>
-              </HeaderTooltip>
-
-              <HeaderTooltip
-                label={`切换工作台外壳明暗（当前：${studioTheme === 'light' ? '浅色' : '深色'}）`}
-              >
-                <button
-                  type="button"
-                  aria-label={`切换工作台外壳明暗（当前为${studioTheme === 'light' ? '浅色' : '深色'}）`}
-                  onClick={() =>
-                    setViewState({
-                      studioTheme: studioTheme === 'light' ? 'dark' : 'light',
-                    })
-                  }
-                  className="inline-flex h-7 items-center gap-1 rounded-md px-1.5 2xl:px-2 text-[11.5px] font-medium text-[var(--studio-fg-muted)] transition-colors hover:bg-[var(--studio-hover)] hover:text-[var(--studio-fg)] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]"
-                >
-                  <SunMoon size={14} />
-                  <span className="hidden 2xl:inline">
-                    外壳:{studioTheme === 'light' ? '浅' : '深'}
-                  </span>
-                </button>
-              </HeaderTooltip>
-            </div>
-
-            <span
-              aria-hidden="true"
-              className="hidden sm:block h-4 w-px bg-[var(--studio-border)] mx-0.5 shrink-0"
-            />
-
-            {/* Ghost ⌘K + About Info */}
+            {/* ⌘K + Studio Shell Theme + About Info */}
             <div className="flex items-center gap-0.5 shrink-0">
               <HeaderTooltip label="打开快速命令面板" shortcut="⌘K">
                 <button
@@ -436,6 +355,23 @@ export function WorkbenchHeader({
                 >
                   <Terminal size={13} />
                   <kbd className="hidden md:inline font-mono text-[10.5px]">⌘K</kbd>
+                </button>
+              </HeaderTooltip>
+
+              <HeaderTooltip
+                label={`切换工作台外壳（当前：${studioTheme === 'light' ? '浅色' : '深色'}）`}
+              >
+                <button
+                  type="button"
+                  aria-label={`切换工作台外壳明暗（当前为${studioTheme === 'light' ? '浅色' : '深色'}）`}
+                  onClick={() =>
+                    setViewState({
+                      studioTheme: studioTheme === 'light' ? 'dark' : 'light',
+                    })
+                  }
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--studio-fg-muted)] transition-colors hover:bg-[var(--studio-hover)] hover:text-[var(--studio-fg)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]"
+                >
+                  <SunMoon size={14.5} />
                 </button>
               </HeaderTooltip>
 
@@ -451,7 +387,7 @@ export function WorkbenchHeader({
               </HeaderTooltip>
             </div>
 
-            {/* Secondary & Primary CTAs */}
+            {/* Quiet Outline & Solid Achromatic CTAs */}
             <div className="flex items-center gap-1.5 pl-0.5 shrink-0">
               <button
                 type="button"
@@ -467,7 +403,7 @@ export function WorkbenchHeader({
                 {specCopied ? (
                   <>
                     <Check size={13} />
-                    <span>已复制规范</span>
+                    <span>已复制</span>
                   </>
                 ) : (
                   <>
@@ -480,7 +416,7 @@ export function WorkbenchHeader({
               <button
                 type="button"
                 onClick={handleDownloadZip}
-                className="inline-flex h-7.5 shrink-0 items-center gap-1.5 rounded-md bg-[var(--studio-accent)] px-2.5 2xl:px-3 text-[12px] font-medium text-[var(--studio-accent-fg)] shadow-[var(--studio-shadow-sm)] transition-colors hover:bg-[var(--studio-accent-hover)] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]"
+                className="inline-flex h-7.5 shrink-0 items-center gap-1.5 rounded-md bg-[var(--studio-accent)] px-3 text-[12px] font-medium text-[var(--studio-accent-fg)] shadow-[var(--studio-shadow-sm)] transition-colors hover:bg-[var(--studio-accent-hover)] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]"
               >
                 <Download size={13} />
                 <span>下载模板</span>

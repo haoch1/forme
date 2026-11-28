@@ -94,64 +94,63 @@ function PreviewViewportFrame({
       )}
       style={widthPx !== null ? { width: `${widthPx}px` } : undefined}
     >
-      {/* Authentic Studio Artboard Chrome Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--studio-border)] bg-[var(--studio-surface-muted)] px-3 py-1.5 text-[11.5px] text-[var(--studio-fg-muted)]">
-        <div className="flex items-center gap-2 min-w-0">
-          <span
-            aria-hidden="true"
-            className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/15 dark:ring-white/20"
-            style={{ backgroundColor: primaryHex }}
-          />
-          <span className="font-medium text-[var(--studio-fg)] truncate">
-            {presetName}
-          </span>
+      {/* Minimal Studio Artboard Chrome Bar */}
+      <div className="flex h-9 items-center justify-between gap-3 border-b border-[var(--studio-border)] bg-[var(--studio-surface)] px-4 text-[11.5px] text-[var(--studio-fg-muted)]">
+        <div className="flex items-center gap-2.5 min-w-0">
           {onToggleMode ? (
             <button
               type="button"
               onClick={onToggleMode}
-              title="点击快速切换预览明暗模式"
-              aria-label={`快速切换预览明暗模式（当前：${mode === 'light' ? 'Light 亮色' : 'Dark 暗色'}）`}
+              title="点击切换预览明暗模式"
+              aria-label={`切换预览明暗模式（当前：${mode === 'light' ? 'Light' : 'Dark'}）`}
               className={clsx(
-                'inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10.5px] font-medium border transition-colors cursor-pointer',
+                'inline-flex h-5.5 items-center gap-1 rounded-md border px-2 text-[11px] font-medium transition-colors cursor-pointer shrink-0',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]',
                 mode === 'dark'
                   ? 'border-zinc-700 bg-zinc-900 text-zinc-100 hover:bg-zinc-800'
-                  : 'border-[var(--studio-border-strong)] bg-[var(--studio-surface)] text-[var(--studio-fg)] hover:bg-[var(--studio-hover)]',
+                  : 'border-[var(--studio-border-strong)] bg-[var(--studio-surface-muted)] text-[var(--studio-fg)] hover:bg-[var(--studio-hover)]',
               )}
             >
-              {mode === 'light' ? <Sun size={11} /> : <Moon size={11} />}
-              <span>{mode === 'light' ? 'Light 亮色' : 'Dark 暗色'}</span>
+              {mode === 'light' ? <Sun size={10.5} /> : <Moon size={10.5} />}
+              <span>{mode === 'light' ? 'Light' : 'Dark'}</span>
             </button>
           ) : (
             <span
               className={clsx(
-                'inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10.5px] font-medium border',
+                'inline-flex h-5.5 items-center gap-1 rounded-md border px-2 text-[11px] font-medium shrink-0',
                 mode === 'dark'
                   ? 'border-zinc-700 bg-zinc-900 text-zinc-100'
-                  : 'border-[var(--studio-border-strong)] bg-[var(--studio-surface)] text-[var(--studio-fg)]',
+                  : 'border-[var(--studio-border-strong)] bg-[var(--studio-surface-muted)] text-[var(--studio-fg)]',
               )}
             >
-              {mode === 'light' ? <Sun size={11} /> : <Moon size={11} />}
-              <span>{mode === 'light' ? 'Light 亮色' : 'Dark 暗色'}</span>
+              {mode === 'light' ? <Sun size={10.5} /> : <Moon size={10.5} />}
+              <span>{mode === 'light' ? 'Light' : 'Dark'}</span>
             </span>
           )}
-          <span className="rounded border border-[var(--studio-border)] bg-[var(--studio-surface)] px-1.5 py-0.5 text-[10.5px] text-[var(--studio-fg-muted)]">
-            {ecosystemName}
+
+          <span className="flex items-center gap-1.5 min-w-0 truncate text-[var(--studio-fg-muted)]">
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 shrink-0 rounded-full ring-1 ring-black/10 dark:ring-white/15"
+              style={{ backgroundColor: primaryHex }}
+            />
+            <span className="font-medium text-[var(--studio-fg)] truncate">
+              {presetName}
+            </span>
+            <span aria-hidden="true" className="text-[var(--studio-fg-subtle)]">·</span>
+            <span className="truncate text-[var(--studio-fg-subtle)]">
+              {ecosystemName}
+            </span>
           </span>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <span
-            className={clsx(
-              'rounded px-1.5 py-0.5 text-[10.5px] tabular-nums',
-              diffCount > 0
-                ? 'border border-[var(--studio-border)] bg-[var(--studio-accent-soft)] text-[var(--studio-accent-soft-fg)] font-medium'
-                : 'text-[var(--studio-fg-subtle)]',
-            )}
-          >
-            {diffCount > 0 ? `已调优 ${diffCount} 项` : '与预设一致'}
-          </span>
-          <span className="font-mono text-[10.5px] text-[var(--studio-fg-subtle)] tabular-nums">
+        <div className="flex items-center gap-2.5 shrink-0">
+          {diffCount > 0 && (
+            <span className="rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface-muted)] px-1.5 py-0.5 text-[10.5px] font-medium text-[var(--studio-fg)] tabular-nums">
+              已调优 {diffCount} 项
+            </span>
+          )}
+          <span className="font-mono text-[11px] text-[var(--studio-fg-subtle)] tabular-nums">
             {splitActive && isFluid ? '50% 分栏' : widthLabel}
           </span>
         </div>

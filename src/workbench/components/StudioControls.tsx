@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { Select } from 'radix-ui';
-import { Check, ChevronDown, Copy } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Copy } from 'lucide-react';
 import {
   BRAND_SWATCHES,
   ECOSYSTEM_META,
@@ -118,7 +118,7 @@ export function StudioSegmented<T extends string | number>({
             title={opt.title ?? opt.label}
             onClick={() => onChange(opt.value)}
             className={clsx(
-              'h-7 rounded-[5px] px-1.5 text-[12px] font-medium transition-colors cursor-pointer truncate',
+              'h-7 rounded-[5px] px-1 text-[11.5px] font-medium transition-colors cursor-pointer truncate',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]',
               active
                 ? 'bg-[var(--studio-surface)] text-[var(--studio-fg)] shadow-[var(--studio-shadow-sm)] border border-[var(--studio-border)]'
@@ -441,6 +441,7 @@ export function OklchColorPicker({
   const oklchText = formatOklch(primary);
   const [draftHex, setDraftHex] = useState<string | null>(null);
   const [oklchCopied, setOklchCopied] = useState(false);
+  const [slidersOpen, setSlidersOpen] = useState(!compact);
   const displayHex = draftHex ?? currentHex;
 
   const handleCopyOklch = async () => {
@@ -480,12 +481,20 @@ export function OklchColorPicker({
     .map((l) => oklchToSrgbHex({ l, c: primary.c, h: primary.h }))
     .join(', ');
 
+  const swatchesToRender = compact ? BRAND_SWATCHES.slice(0, 10) : BRAND_SWATCHES;
+
   return (
-    <div className="space-y-3 rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface-muted)] p-2.5">
+    <div
+      className={clsx(
+        compact
+          ? 'space-y-2.5'
+          : 'space-y-3 rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface-muted)] p-2.5',
+      )}
+    >
       {/* Selected Swatch + HEX Input + Click-to-Copy OKLCH Pill */}
       <div className="flex items-center gap-2">
         <span
-          className="h-8 w-8 shrink-0 rounded-md border border-[var(--studio-border-strong)] shadow-inner"
+          className="h-7 w-7 shrink-0 rounded-md border border-[var(--studio-border-strong)] shadow-xs"
           style={{ backgroundColor: currentHex }}
           title={`${currentHex} · ${oklchText}`}
         />
@@ -519,7 +528,7 @@ export function OklchColorPicker({
               }
             }}
             maxLength={7}
-            className="h-7 w-[82px] shrink-0 rounded border border-[var(--studio-border)] bg-[var(--studio-surface)] px-2 font-mono text-[12px] text-[var(--studio-fg)] focus:border-[var(--studio-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--studio-ring)]"
+            className="h-7 w-[78px] shrink-0 rounded border border-[var(--studio-border)] bg-[var(--studio-surface)] px-2 font-mono text-[12px] text-[var(--studio-fg)] focus:border-[var(--studio-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--studio-ring)]"
           />
           <button
             type="button"
@@ -546,80 +555,137 @@ export function OklchColorPicker({
         </div>
       </div>
 
-      {/* 18 Brand Swatches */}
-      <div className={clsx('grid gap-1.5', compact ? 'grid-cols-9' : 'grid-cols-6')}>
-        {BRAND_SWATCHES.map((swatch) => {
-          const isMatch =
-            Math.abs(primary.h - swatch.oklch.h) < 4 &&
-            Math.abs(primary.l - swatch.oklch.l) < 0.03 &&
-            Math.abs(primary.c - swatch.oklch.c) < 0.03;
-          return (
-            <button
-              key={swatch.id}
-              type="button"
-              title={`${swatch.name} (${swatch.hex})`}
-              aria-label={`选择品牌色 ${swatch.name}`}
-              onClick={() => {
-                setDraftHex(null);
-                onChange({ ...swatch.oklch });
-              }}
-              className={clsx(
-                'relative flex h-6 w-full items-center justify-center rounded-md border transition-all duration-150 cursor-pointer',
-                'hover:scale-[1.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]',
-                isMatch
-                  ? 'border-transparent ring-2 ring-[var(--studio-fg)] ring-offset-2 ring-offset-[var(--studio-surface-muted)]'
-                  : 'border-black/15 dark:border-white/15',
-              )}
-              style={{ backgroundColor: swatch.hex }}
-            >
-              {isMatch && (
-                <Check
-                  size={12}
-                  strokeWidth={2.5}
-                  style={{ color: pickAccessibleTextColor(swatch.hex) }}
-                />
-              )}
-            </button>
-          );
-        })}
-      </div>
+      {/* Swatches: Calm 10-dot horizontal row in Quick mode, 18-grid in Expert */}
+      {compact ? (
+        <div className="flex items-center justify-between gap-1 py-0.5">
+          {swatchesToRender.map((swatch) => {
+            const isMatch =
+              Math.abs(primary.h - swatch.oklch.h) < 4 &&
+              Math.abs(primary.l - swatch.oklch.l) < 0.03 &&
+              Math.abs(primary.c - swatch.oklch.c) < 0.03;
+            return (
+              <button
+                key={swatch.id}
+                type="button"
+                title={`${swatch.name} (${swatch.hex})`}
+                aria-label={`选择品牌色 ${swatch.name}`}
+                onClick={() => {
+                  setDraftHex(null);
+                  onChange({ ...swatch.oklch });
+                }}
+                className={clsx(
+                  'relative flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all duration-150 cursor-pointer',
+                  'hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]',
+                  isMatch
+                    ? 'border-transparent ring-2 ring-[var(--studio-fg)] ring-offset-2 ring-offset-[var(--studio-surface)]'
+                    : 'border-black/15 dark:border-white/15',
+                )}
+                style={{ backgroundColor: swatch.hex }}
+              >
+                {isMatch && (
+                  <Check
+                    size={10}
+                    strokeWidth={2.75}
+                    style={{ color: pickAccessibleTextColor(swatch.hex) }}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="grid grid-cols-6 gap-1.5">
+          {swatchesToRender.map((swatch) => {
+            const isMatch =
+              Math.abs(primary.h - swatch.oklch.h) < 4 &&
+              Math.abs(primary.l - swatch.oklch.l) < 0.03 &&
+              Math.abs(primary.c - swatch.oklch.c) < 0.03;
+            return (
+              <button
+                key={swatch.id}
+                type="button"
+                title={`${swatch.name} (${swatch.hex})`}
+                aria-label={`选择品牌色 ${swatch.name}`}
+                onClick={() => {
+                  setDraftHex(null);
+                  onChange({ ...swatch.oklch });
+                }}
+                className={clsx(
+                  'relative flex h-6 w-full items-center justify-center rounded-md border transition-all duration-150 cursor-pointer',
+                  'hover:scale-[1.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]',
+                  isMatch
+                    ? 'border-transparent ring-2 ring-[var(--studio-fg)] ring-offset-2 ring-offset-[var(--studio-surface-muted)]'
+                    : 'border-black/15 dark:border-white/15',
+                )}
+                style={{ backgroundColor: swatch.hex }}
+              >
+                {isMatch && (
+                  <Check
+                    size={12}
+                    strokeWidth={2.5}
+                    style={{ color: pickAccessibleTextColor(swatch.hex) }}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Quiet Toggle to Expand/Collapse OKLCH Sliders in Quick Mode */}
+      {compact && (
+        <button
+          type="button"
+          onClick={() => setSlidersOpen((v) => !v)}
+          aria-expanded={slidersOpen}
+          className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[var(--studio-fg-muted)] transition-colors hover:text-[var(--studio-fg)] cursor-pointer"
+        >
+          <ChevronRight
+            size={12}
+            className={clsx('transition-transform duration-150', slidersOpen && 'rotate-90')}
+          />
+          <span>{slidersOpen ? '收起 OKLCH 滑块 (H/C/L)' : '展开 OKLCH 滑块 (H/C/L)'}</span>
+        </button>
+      )}
 
       {/* OKLCH Interactive Gradient Bars */}
-      <div className="space-y-2 pt-0.5">
-        <GradientSlider
-          label="色相 Hue (H)"
-          valueLabel={`${primary.h.toFixed(1)}°`}
-          value={primary.h}
-          min={0}
-          max={360}
-          step={0.5}
-          gradient={`linear-gradient(to right, ${hueStops})`}
-          thumbColor={oklchToSrgbHex({ l: 0.64, c: 0.22, h: primary.h })}
-          onChange={(h) => onChange({ ...primary, h: h >= 360 ? 0 : h })}
-        />
-        <GradientSlider
-          label="彩度 Chroma (C)"
-          valueLabel={primary.c.toFixed(3)}
-          value={primary.c}
-          min={0}
-          max={0.36}
-          step={0.002}
-          gradient={`linear-gradient(to right, ${chromaStops})`}
-          thumbColor={currentHex}
-          onChange={(c) => onChange({ ...primary, c })}
-        />
-        <GradientSlider
-          label="明度 Lightness (L)"
-          valueLabel={primary.l.toFixed(3)}
-          value={primary.l}
-          min={0.18}
-          max={0.92}
-          step={0.005}
-          gradient={`linear-gradient(to right, ${lightStops})`}
-          thumbColor={currentHex}
-          onChange={(l) => onChange({ ...primary, l })}
-        />
-      </div>
+      {(!compact || slidersOpen) && (
+        <div className="space-y-2 pt-0.5">
+          <GradientSlider
+            label="色相 Hue (H)"
+            valueLabel={`${primary.h.toFixed(1)}°`}
+            value={primary.h}
+            min={0}
+            max={360}
+            step={0.5}
+            gradient={`linear-gradient(to right, ${hueStops})`}
+            thumbColor={oklchToSrgbHex({ l: 0.64, c: 0.22, h: primary.h })}
+            onChange={(h) => onChange({ ...primary, h: h >= 360 ? 0 : h })}
+          />
+          <GradientSlider
+            label="彩度 Chroma (C)"
+            valueLabel={primary.c.toFixed(3)}
+            value={primary.c}
+            min={0}
+            max={0.36}
+            step={0.002}
+            gradient={`linear-gradient(to right, ${chromaStops})`}
+            thumbColor={currentHex}
+            onChange={(c) => onChange({ ...primary, c })}
+          />
+          <GradientSlider
+            label="明度 Lightness (L)"
+            valueLabel={primary.l.toFixed(3)}
+            value={primary.l}
+            min={0.18}
+            max={0.92}
+            step={0.005}
+            gradient={`linear-gradient(to right, ${lightStops})`}
+            thumbColor={currentHex}
+            onChange={(l) => onChange({ ...primary, l })}
+          />
+        </div>
+      )}
     </div>
   );
 }
@@ -633,6 +699,15 @@ const PARADIGM_SHORT_ZH: Record<SurfaceParadigm, string> = {
   brutalist: '粗野',
 };
 
+const CURATED_PRESET_IDS = [
+  'swiss-linear',
+  'enterprise-pro',
+  'editorial-craft',
+  'modern-saas',
+  'midnight-dev',
+  'emerald-fintech',
+] as const;
+
 export interface PresetCardsGridProps {
   activePresetId: string;
   onSelect: (presetId: string) => void;
@@ -644,82 +719,88 @@ export function PresetCardsGrid({
   onSelect,
   compact = false,
 }: PresetCardsGridProps) {
-  return (
-    <div className="grid grid-cols-2 gap-1.5">
-      {PRESETS.map((preset) => {
-        const active = preset.id === activePresetId;
-        const primaryHex = oklchToSrgbHex(preset.config.color.primary);
-        const isDark = preset.config.color.mode === 'dark';
-        const paradigmLabel = PARADIGM_SHORT_ZH[preset.config.surface.paradigm];
-        const ecoShortName = ECOSYSTEM_META[preset.config.meta.ecosystem].shortName;
+  const [showAll, setShowAll] = useState(false);
 
-        return (
-          <button
-            key={preset.id}
-            type="button"
-            title={`${preset.name} (${preset.englishName}) — ${preset.tagline}`}
-            onClick={() => onSelect(preset.id)}
-            className={clsx(
-              'group flex flex-col gap-1 rounded-md border px-2 py-2 text-left transition-colors cursor-pointer',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]',
-              active
-                ? 'border-[var(--studio-accent)] bg-[var(--studio-accent-soft)] shadow-[var(--studio-shadow-sm)]'
-                : 'border-[var(--studio-border)] bg-[var(--studio-surface)] hover:border-[var(--studio-border-strong)] hover:bg-[var(--studio-hover)]',
-            )}
-          >
-            <div className="flex items-center justify-between gap-1.5 w-full">
-              <div className="flex items-center gap-1.5 min-w-0">
-                {/* Mini 3-part theme preview badge (Canvas + Surface + Brand Dot) */}
-                <span
-                  aria-hidden="true"
-                  className={clsx(
-                    'inline-flex h-4 shrink-0 items-center gap-[3px] rounded-[5px] border px-1',
-                    isDark
-                      ? 'border-white/15 bg-zinc-900'
-                      : 'border-black/10 bg-zinc-100',
-                  )}
-                >
+  const visiblePresets = (() => {
+    if (!compact || showAll) return PRESETS;
+    const curated = CURATED_PRESET_IDS.map((id) => PRESETS.find((p) => p.id === id)).filter(
+      (p): p is (typeof PRESETS)[number] => Boolean(p),
+    );
+    if (curated.some((p) => p.id === activePresetId)) {
+      return curated;
+    }
+    const activePreset = PRESETS.find((p) => p.id === activePresetId);
+    return activePreset ? [...curated.slice(0, 5), activePreset] : curated;
+  })();
+
+  return (
+    <div>
+      <div className="grid grid-cols-2 gap-1.5">
+        {visiblePresets.map((preset) => {
+          const active = preset.id === activePresetId;
+          const primaryHex = oklchToSrgbHex(preset.config.color.primary);
+          const paradigmLabel = PARADIGM_SHORT_ZH[preset.config.surface.paradigm];
+          const ecoShortName = ECOSYSTEM_META[preset.config.meta.ecosystem].shortName;
+
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              title={`${preset.name} (${preset.englishName}) — ${preset.tagline}`}
+              onClick={() => onSelect(preset.id)}
+              className={clsx(
+                'group flex flex-col gap-0.5 rounded-md border px-2.5 py-1.5 text-left transition-colors cursor-pointer',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]',
+                active
+                  ? 'border-[var(--studio-accent)] bg-[var(--studio-accent-soft)]'
+                  : 'border-[var(--studio-border)] bg-[var(--studio-surface)] hover:border-[var(--studio-border-strong)] hover:bg-[var(--studio-hover)]',
+              )}
+            >
+              <div className="flex items-center justify-between gap-1.5 w-full">
+                <div className="flex items-center gap-1.5 min-w-0">
                   <span
-                    className={clsx(
-                      'h-2 w-2 rounded-[2px]',
-                      isDark
-                        ? 'bg-zinc-700'
-                        : 'bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.06)]',
-                    )}
-                  />
-                  <span
-                    className="h-2 w-2 rounded-full"
+                    aria-hidden="true"
+                    className="h-2 w-2 shrink-0 rounded-full ring-1 ring-black/10 dark:ring-white/15"
                     style={{ backgroundColor: primaryHex }}
                   />
-                </span>
-                <span
-                  className={clsx(
-                    'text-[12px] font-semibold truncate',
-                    active ? 'text-[var(--studio-accent-soft-fg)]' : 'text-[var(--studio-fg)]',
-                  )}
-                >
-                  {preset.name}
+                  <span
+                    className={clsx(
+                      'text-[12px] truncate',
+                      active
+                        ? 'font-semibold text-[var(--studio-accent-soft-fg)]'
+                        : 'font-medium text-[var(--studio-fg)]',
+                    )}
+                  >
+                    {preset.name}
+                  </span>
+                </div>
+                <span className="shrink-0 text-[10.5px] text-[var(--studio-fg-subtle)]">
+                  {paradigmLabel}
                 </span>
               </div>
-              <span
-                className={clsx(
-                  'shrink-0 rounded px-1.5 py-px text-[10px] font-medium border',
-                  active
-                    ? 'border-[var(--studio-border-strong)] bg-[var(--studio-surface)] text-[var(--studio-fg)]'
-                    : 'border-[var(--studio-border)] bg-[var(--studio-surface-muted)] text-[var(--studio-fg-muted)]',
-                )}
-              >
-                {paradigmLabel}
-              </span>
-            </div>
-            {!compact && (
-              <span className="text-[10.5px] text-[var(--studio-fg-subtle)] truncate w-full">
-                {preset.englishName} · {ecoShortName}
-              </span>
-            )}
-          </button>
-        );
-      })}
+              {!compact && (
+                <span className="text-[10.5px] text-[var(--studio-fg-subtle)] truncate w-full pl-3.5">
+                  {preset.englishName} · {ecoShortName}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {compact && PRESETS.length > CURATED_PRESET_IDS.length && (
+        <button
+          type="button"
+          onClick={() => setShowAll((v) => !v)}
+          className="mt-1.5 inline-flex w-full items-center justify-center gap-1 rounded-md py-1 text-[11px] font-medium text-[var(--studio-fg-muted)] transition-colors hover:bg-[var(--studio-hover)] hover:text-[var(--studio-fg)] cursor-pointer"
+        >
+          <span>{showAll ? '收起' : `查看全部 ${PRESETS.length} 套预设`}</span>
+          <ChevronDown
+            size={12}
+            className={clsx('transition-transform duration-150', showAll && 'rotate-180')}
+          />
+        </button>
+      )}
     </div>
   );
 }

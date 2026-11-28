@@ -1,3 +1,4 @@
+import { Shuffle } from 'lucide-react';
 import {
   CJK_FONTS,
   ECOSYSTEM_META,
@@ -24,6 +25,7 @@ export interface QuickPanelProps {
   config: FormeConfig;
   updateConfig: (patch: DeepPartialFormeConfig) => void;
   applyPreset: (presetId: string) => void;
+  onRandomize?: () => void;
   onEcosystemSelect?: (ecosystem: EcosystemId) => void;
   onSwitchToExpert: () => void;
 }
@@ -81,24 +83,39 @@ export function QuickPanel({
   config,
   updateConfig,
   applyPreset,
+  onRandomize,
   onEcosystemSelect,
   onSwitchToExpert,
 }: QuickPanelProps) {
   const eco = ECOSYSTEM_META[config.meta.ecosystem];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
+      {/* Section 1: Curated Presets + Quick Actions */}
       <StudioField
         label="设计风格预设"
-        english="12 Presets"
         rightSlot={
-          <button
-            type="button"
-            onClick={onSwitchToExpert}
-            className="text-[11px] font-medium text-[var(--studio-accent)] hover:underline cursor-pointer"
-          >
-            进入 7 大专业支柱 →
-          </button>
+          <div className="flex items-center gap-1.5">
+            {onRandomize && (
+              <button
+                type="button"
+                onClick={onRandomize}
+                title="灵感随机生成和谐配色与材质"
+                aria-label="灵感随机生成和谐配色与材质"
+                className="inline-flex h-5.5 items-center gap-1 rounded px-1.5 text-[11px] font-medium text-[var(--studio-fg-muted)] transition-colors hover:bg-[var(--studio-hover)] hover:text-[var(--studio-fg)] cursor-pointer"
+              >
+                <Shuffle size={11.5} />
+                <span>随机</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onSwitchToExpert}
+              className="text-[11px] font-medium text-[var(--studio-fg-muted)] hover:text-[var(--studio-fg)] hover:underline cursor-pointer"
+            >
+              7 支柱 →
+            </button>
+          </div>
         }
       >
         <PresetCardsGrid
@@ -108,51 +125,59 @@ export function QuickPanel({
         />
       </StudioField>
 
-      <StudioField
-        label="目标组件生态"
-        english="Ecosystem"
-        rightSlot={
-          <span className="rounded border border-[var(--studio-border)] bg-[var(--studio-surface-muted)] px-1.5 py-0.5 text-[10.5px] text-[var(--studio-fg-muted)]">
-            {eco.badge}
+      {/* Section 2: Stack, Mode & Primary Color */}
+      <div className="space-y-3.5 border-t border-[var(--studio-border)] pt-3.5">
+        <StudioField
+          label="目标组件生态"
+          rightSlot={
+            <span className="text-[10.5px] font-medium text-[var(--studio-fg-subtle)]">
+              {eco.badge}
+            </span>
+          }
+          hint={eco.description}
+        >
+          <StudioSelect
+            ariaLabel="目标组件生态"
+            value={config.meta.ecosystem}
+            options={ECOSYSTEM_OPTIONS}
+            onChange={(ecosystem) => {
+              updateConfig({ meta: { ecosystem } });
+              onEcosystemSelect?.(ecosystem);
+            }}
+          />
+        </StudioField>
+
+        <StudioField label="预览明暗模式">
+          <StudioSegmented
+            ariaLabel="预览明暗模式"
+            value={config.color.mode}
+            options={MODE_OPTIONS}
+            onChange={(mode) => updateConfig({ color: { mode } })}
+          />
+        </StudioField>
+
+        <StudioField label="品牌主色" english="OKLCH">
+          <OklchColorPicker
+            compact
+            primary={config.color.primary}
+            onChange={(primary) => updateConfig({ color: { primary } })}
+          />
+        </StudioField>
+      </div>
+
+      {/* Section 3: Typography (Unboxed, Hairline Separated) */}
+      <div className="space-y-2.5 border-t border-[var(--studio-border)] pt-3.5">
+        <div className="flex items-baseline justify-between">
+          <span className="text-[12.5px] font-medium text-[var(--studio-fg)]">
+            中英混排字体
           </span>
-        }
-        hint={eco.description}
-      >
-        <StudioSelect
-          ariaLabel="目标组件生态"
-          value={config.meta.ecosystem}
-          options={ECOSYSTEM_OPTIONS}
-          onChange={(ecosystem) => {
-            updateConfig({ meta: { ecosystem } });
-            onEcosystemSelect?.(ecosystem);
-          }}
-        />
-      </StudioField>
-
-      <StudioField label="预览明暗模式" english="Mode">
-        <StudioSegmented
-          ariaLabel="预览明暗模式"
-          value={config.color.mode}
-          options={MODE_OPTIONS}
-          onChange={(mode) => updateConfig({ color: { mode } })}
-        />
-      </StudioField>
-
-      <StudioField label="OKLCH 品牌主色" english="Primary Color">
-        <OklchColorPicker
-          compact
-          primary={config.color.primary}
-          onChange={(primary) => updateConfig({ color: { primary } })}
-        />
-      </StudioField>
-
-      <div className="space-y-2.5 rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface-muted)] p-2.5">
-        <div className="text-[12px] font-semibold text-[var(--studio-fg)]">
-          中英混排速配 <span className="font-normal text-[var(--studio-fg-subtle)]">Typography</span>
+          <span className="text-[11px] text-[var(--studio-fg-subtle)]">
+            Typography
+          </span>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div className="space-y-1">
-            <span className="text-[11px] text-[var(--studio-fg-muted)]">西文字体</span>
+            <span className="text-[11px] text-[var(--studio-fg-subtle)]">西文字体</span>
             <StudioSelect
               ariaLabel="西文字体"
               value={config.typography.latinFont}
@@ -161,7 +186,7 @@ export function QuickPanel({
             />
           </div>
           <div className="space-y-1">
-            <span className="text-[11px] text-[var(--studio-fg-muted)]">中文字体</span>
+            <span className="text-[11px] text-[var(--studio-fg-subtle)]">中文字体</span>
             <StudioSelect
               ariaLabel="中文字体"
               value={config.typography.cjkFont}
@@ -171,7 +196,7 @@ export function QuickPanel({
           </div>
         </div>
         <div className="space-y-1">
-          <span className="text-[11px] text-[var(--studio-fg-muted)]">基准字号</span>
+          <span className="text-[11px] text-[var(--studio-fg-subtle)]">基准字号</span>
           <StudioSegmented
             ariaLabel="基准字号"
             value={config.typography.baseSize}
@@ -181,32 +206,35 @@ export function QuickPanel({
         </div>
       </div>
 
-      <StudioField label="表面材质范式" english="Paradigm">
-        <StudioChipGroup
-          columns={3}
-          value={config.surface.paradigm}
-          options={PARADIGM_OPTIONS}
-          onChange={(paradigm) => updateConfig({ surface: { paradigm } })}
-        />
-      </StudioField>
+      {/* Section 4: Surface & Layout */}
+      <div className="space-y-3.5 border-t border-[var(--studio-border)] pt-3.5">
+        <StudioField label="表面材质范式" english="Paradigm">
+          <StudioChipGroup
+            columns={3}
+            value={config.surface.paradigm}
+            options={PARADIGM_OPTIONS}
+            onChange={(paradigm) => updateConfig({ surface: { paradigm } })}
+          />
+        </StudioField>
 
-      <StudioField label="圆角基准 (px)" english="Radius">
-        <StudioSegmented
-          ariaLabel="圆角基准"
-          value={config.surface.radius}
-          options={RADIUS_OPTIONS}
-          onChange={(radius) => updateConfig({ surface: { radius } })}
-        />
-      </StudioField>
+        <StudioField label="圆角基准 (px)" english="Radius">
+          <StudioSegmented
+            ariaLabel="圆角基准"
+            value={config.surface.radius}
+            options={RADIUS_OPTIONS}
+            onChange={(radius) => updateConfig({ surface: { radius } })}
+          />
+        </StudioField>
 
-      <StudioField label="空间密度" english="Density">
-        <StudioSegmented
-          ariaLabel="空间密度"
-          value={config.layout.density}
-          options={DENSITY_OPTIONS}
-          onChange={(density) => updateConfig({ layout: { density } })}
-        />
-      </StudioField>
+        <StudioField label="空间密度" english="Density">
+          <StudioSegmented
+            ariaLabel="空间密度"
+            value={config.layout.density}
+            options={DENSITY_OPTIONS}
+            onChange={(density) => updateConfig({ layout: { density } })}
+          />
+        </StudioField>
+      </div>
     </div>
   );
 }
