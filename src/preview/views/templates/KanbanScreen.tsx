@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus, Search } from 'lucide-react';
 import type { ColorMode, FormeConfig } from '@/core';
 import {
-  FmBadge,
   FmButton,
   FmCard,
   FmDialog,
@@ -161,12 +160,30 @@ export function KanbanScreen({ config, mode }: KanbanScreenProps) {
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
+                  <span
+                    className="h-2 w-2 shrink-0 rounded-full"
+                    style={{
+                      backgroundColor:
+                        col.tone === 'success'
+                          ? 'var(--fm-success)'
+                          : col.tone === 'info'
+                            ? 'var(--fm-info)'
+                            : 'var(--fm-fg-subtle)',
+                    }}
+                  />
                   <span className="font-semibold" style={{ fontSize: 'var(--fm-text-sm)' }}>
                     {col.title}
                   </span>
-                  <FmBadge tone={col.tone} variant="soft" className={numCls}>
+                  <span
+                    className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-medium ${numCls}`}
+                    style={{
+                      backgroundColor: 'var(--fm-surface)',
+                      color: 'var(--fm-fg-muted)',
+                      border: '1px solid var(--fm-border)',
+                    }}
+                  >
                     {items.length}
-                  </FmBadge>
+                  </span>
                 </div>
               </div>
 
@@ -180,17 +197,27 @@ export function KanbanScreen({ config, mode }: KanbanScreenProps) {
                       >
                         {task.id}
                       </span>
-                      <FmBadge
-                        tone={
-                          task.priority === 'P0'
-                            ? 'danger'
-                            : task.priority === 'P1'
-                              ? 'warning'
-                              : 'neutral'
-                        }
+                      <span
+                        className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[11px] font-medium"
+                        style={{
+                          backgroundColor: 'var(--fm-subtle)',
+                          color: 'var(--fm-fg-muted)',
+                          borderRadius: 'var(--fm-radius-badge)',
+                        }}
                       >
-                        {task.priority}
-                      </FmBadge>
+                        <span
+                          className="h-1.5 w-1.5 shrink-0 rounded-full"
+                          style={{
+                            backgroundColor:
+                              task.priority === 'P0'
+                                ? 'var(--fm-danger)'
+                                : task.priority === 'P1'
+                                  ? 'var(--fm-warning)'
+                                  : 'var(--fm-fg-subtle)',
+                          }}
+                        />
+                        <span>{task.priority}</span>
+                      </span>
                     </div>
 
                     <div

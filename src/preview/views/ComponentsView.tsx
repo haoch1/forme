@@ -149,7 +149,7 @@ export function ComponentsView({ config, resolved, mode }: PreviewViewProps) {
         </div>
 
         {/* 8 Category Pills */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           {CATEGORIES.map((cat) => {
             const active = activeCategory === cat.id;
             return (
@@ -158,33 +158,34 @@ export function ComponentsView({ config, resolved, mode }: PreviewViewProps) {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setViewState({ componentCategory: cat.id })}
-                className={`inline-flex shrink-0 cursor-pointer items-center gap-2 px-3 py-1.5 font-medium whitespace-nowrap transition-all ${getFocusRingClass(config)} ${getInteractiveMotionClass(config)}`}
+                className={`inline-flex shrink-0 cursor-pointer items-center gap-2 px-3 py-1.5 font-medium whitespace-nowrap transition-all ${
+                  active ? '' : 'hover:bg-(--fm-subtle) hover:text-(--fm-fg)'
+                } ${getFocusRingClass(config)} ${getInteractiveMotionClass(config)}`}
                 style={{
                   fontSize: 'var(--fm-text-xs)',
                   borderRadius:
                     config.surface.radius === 'none'
                       ? '0px'
                       : 'var(--fm-radius-pill)',
-                  backgroundColor: active ? 'var(--fm-primary)' : 'var(--fm-surface)',
-                  color: active ? 'var(--fm-primary-fg)' : 'var(--fm-fg)',
-                  borderWidth: 'max(1px, var(--fm-border-width))',
+                  backgroundColor: active ? 'var(--fm-surface)' : 'transparent',
+                  color: active ? 'var(--fm-fg)' : 'var(--fm-fg-muted)',
+                  fontWeight: active ? 600 : 500,
+                  borderWidth: '1px',
                   borderStyle: 'solid',
-                  borderColor: active ? 'var(--fm-primary)' : 'var(--fm-border)',
+                  borderColor: active ? 'var(--fm-border-strong)' : 'transparent',
                   boxShadow: active ? 'var(--fm-shadow-sm)' : 'none',
                 }}
               >
                 <span className="leading-tight">{cat.label}</span>
                 <span
-                  className={`inline-flex h-[18px] min-w-[20px] shrink-0 items-center justify-center px-1.5 text-[10.5px] font-semibold leading-none ${numCls}`}
+                  className={`inline-flex h-[18px] min-w-[20px] shrink-0 items-center justify-center px-1.5 text-[10.5px] font-medium leading-none ${numCls}`}
                   style={{
                     borderRadius:
                       config.surface.radius === 'none'
                         ? '0px'
                         : 'var(--fm-radius-pill)',
-                    backgroundColor: active
-                      ? 'color-mix(in srgb, var(--fm-primary-fg) 16%, transparent)'
-                      : 'var(--fm-subtle)',
-                    color: active ? 'var(--fm-primary-fg)' : 'var(--fm-fg-muted)',
+                    backgroundColor: 'var(--fm-subtle)',
+                    color: active ? 'var(--fm-fg)' : 'var(--fm-fg-muted)',
                   }}
                 >
                   {cat.count}

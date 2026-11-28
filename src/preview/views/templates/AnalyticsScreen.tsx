@@ -13,7 +13,6 @@ import {
 import { ArrowUpRight } from 'lucide-react';
 import type { ColorMode, FormeConfig, ResolvedDesignSystem } from '@/core';
 import {
-  FmBadge,
   FmCard,
   FmCardDescription,
   FmCardHeader,
@@ -73,26 +72,30 @@ export function AnalyticsScreen({ config, resolved, mode }: ScreenProps) {
         }}
       >
         {[
-          { title: '本月累计营收', val: '¥2,845,900', delta: '+24.6%', tone: 'success' as const },
-          { title: '付费转化率', val: '4.82%', delta: '+0.64%', tone: 'primary' as const },
-          { title: '活跃订阅组织', val: '1,428', delta: '+112', tone: 'info' as const },
-          { title: '平均客单价', val: '¥19,930', delta: '+8.2%', tone: 'secondary' as const },
+          { title: '本月累计营收', val: '¥2,845,900', delta: '+24.6%', positive: true },
+          { title: '付费转化率', val: '4.82%', delta: '+0.64%', positive: true },
+          { title: '活跃订阅组织', val: '1,428', delta: '+112', positive: true },
+          { title: '平均客单价', val: '¥19,930', delta: '+8.2%', positive: false },
         ].map((kpi) => (
           <FmCard key={kpi.title} config={config} interactive className="min-w-0">
-            <div className="flex items-start justify-between gap-2">
+            <div className="flex items-baseline justify-between gap-2">
               <span
-                className="min-w-0 leading-snug"
+                className="min-w-0 truncate leading-snug"
                 style={{ fontSize: 'var(--fm-text-xs)', color: 'var(--fm-fg-muted)' }}
               >
                 {kpi.title}
               </span>
-              <FmBadge
-                tone={kpi.tone}
-                variant="soft"
-                className={`shrink-0 whitespace-nowrap ${numCls}`}
+              <span
+                className={`shrink-0 font-medium whitespace-nowrap ${numCls}`}
+                style={{
+                  fontSize: '11px',
+                  color: kpi.positive
+                    ? 'var(--fm-success-soft-fg)'
+                    : 'var(--fm-fg-muted)',
+                }}
               >
                 {kpi.delta}
-              </FmBadge>
+              </span>
             </div>
             <div
               className={`mt-2 flex items-center justify-between gap-2 whitespace-nowrap ${numCls}`}
@@ -122,8 +125,8 @@ export function AnalyticsScreen({ config, resolved, mode }: ScreenProps) {
               <AreaChart data={REVENUE_DATA}>
                 <defs>
                   <linearGradient id={`an-rev-${uid}`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={s.chart[0]} stopOpacity={0.35} />
-                    <stop offset="95%" stopColor={s.chart[0]} stopOpacity={0.02} />
+                    <stop offset="5%" stopColor={s.primary} stopOpacity={0.2} />
+                    <stop offset="95%" stopColor={s.primary} stopOpacity={0.01} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke={s.border} vertical={false} />
@@ -142,8 +145,8 @@ export function AnalyticsScreen({ config, resolved, mode }: ScreenProps) {
                   type="monotone"
                   dataKey="revenue"
                   name="周营收 (k)"
-                  stroke={s.chart[0]}
-                  strokeWidth={2}
+                  stroke={s.primary}
+                  strokeWidth={1.75}
                   fill={`url(#an-rev-${uid})`}
                 />
               </AreaChart>
@@ -173,7 +176,7 @@ export function AnalyticsScreen({ config, resolved, mode }: ScreenProps) {
                     fontSize: '12px',
                   }}
                 />
-                <Bar dataKey="orders" name="新增订单" fill={s.chart[1]} radius={[4, 4, 0, 0]} />
+                <Bar dataKey="orders" name="新增订单" fill={s.primary} radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -261,9 +264,21 @@ export function AnalyticsScreen({ config, resolved, mode }: ScreenProps) {
                       {ord.amount}
                     </td>
                     <td className={cellPad} style={{ borderBottom: '1px solid var(--fm-border)' }}>
-                      <FmBadge tone={ord.status === 'paid' ? 'success' : 'warning'}>
-                        {ord.status === 'paid' ? '已入账' : '待打款'}
-                      </FmBadge>
+                      <span
+                        className="inline-flex items-center gap-1.5 font-medium whitespace-nowrap"
+                        style={{ color: 'var(--fm-fg)' }}
+                      >
+                        <span
+                          className="h-1.5 w-1.5 shrink-0 rounded-full"
+                          style={{
+                            backgroundColor:
+                              ord.status === 'paid'
+                                ? 'var(--fm-success)'
+                                : 'var(--fm-warning)',
+                          }}
+                        />
+                        <span>{ord.status === 'paid' ? '已入账' : '待打款'}</span>
+                      </span>
                     </td>
                   </tr>
                 ))}
@@ -294,7 +309,8 @@ export function AnalyticsScreen({ config, resolved, mode }: ScreenProps) {
                     className="h-full rounded-full"
                     style={{
                       width: `${reg.pct}%`,
-                      backgroundColor: s.chart[idx % s.chart.length],
+                      backgroundColor: s.primary,
+                      opacity: Math.max(0.35, 1 - idx * 0.2),
                     }}
                   />
                 </div>

@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { useFormeStore } from '@/store/useFormeStore';
 import type { PreviewViewProps } from '../types';
-import { FmBadge, FmIcon, FmTooltip } from '../primitives';
+import { FmIcon, FmTooltip } from '../primitives';
 import { AnalyticsScreen } from './templates/AnalyticsScreen';
 import { CrudScreen } from './templates/CrudScreen';
 import { SettingsScreen } from './templates/SettingsScreen';
@@ -71,8 +71,8 @@ export function TemplatesView({ config, resolved, mode }: PreviewViewProps) {
         style={{
           fontSize: 'var(--fm-text-xs)',
           borderRadius: 'var(--fm-radius-control)',
-          backgroundColor: active ? 'var(--fm-primary-soft)' : 'transparent',
-          color: active ? 'var(--fm-primary-soft-fg)' : 'var(--fm-fg-muted)',
+          backgroundColor: active ? 'var(--fm-subtle)' : 'transparent',
+          color: active ? 'var(--fm-fg)' : 'var(--fm-fg-muted)',
           fontWeight: active ? 600 : 500,
         }}
       >
@@ -83,7 +83,14 @@ export function TemplatesView({ config, resolved, mode }: PreviewViewProps) {
   });
 
   const topPills = (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div
+      className="inline-flex flex-wrap items-center gap-1 p-0.5"
+      style={{
+        backgroundColor: 'var(--fm-subtle)',
+        borderRadius: 'var(--fm-radius-control)',
+        border: '1px solid var(--fm-border)',
+      }}
+    >
       {TEMPLATES.map((t) => {
         const active = t.id === activeTemplate;
         return (
@@ -91,12 +98,13 @@ export function TemplatesView({ config, resolved, mode }: PreviewViewProps) {
             key={t.id}
             type="button"
             onClick={() => setViewState({ templateId: t.id })}
-            className="inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 font-medium transition-colors"
+            className="inline-flex cursor-pointer items-center gap-1.5 px-2.5 py-1 font-medium transition-all"
             style={{
               fontSize: 'var(--fm-text-xs)',
-              borderRadius: 'var(--fm-radius-control)',
-              backgroundColor: active ? 'var(--fm-primary)' : 'var(--fm-subtle)',
-              color: active ? 'var(--fm-primary-fg)' : 'var(--fm-fg-muted)',
+              borderRadius: 'calc(var(--fm-radius-control) - 2px)',
+              backgroundColor: active ? 'var(--fm-surface)' : 'transparent',
+              color: active ? 'var(--fm-fg)' : 'var(--fm-fg-muted)',
+              boxShadow: active ? 'var(--fm-shadow-sm)' : 'none',
             }}
           >
             <FmIcon icon={t.icon} config={config} sizeOffset={-2} />
@@ -137,13 +145,13 @@ export function TemplatesView({ config, resolved, mode }: PreviewViewProps) {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <FmBadge tone="primary" variant="soft">
-            Shell: {shell}
-          </FmBadge>
-          <FmBadge tone="neutral" variant="outline">
-            密度：{config.layout.density}
-          </FmBadge>
+        <div
+          className="flex items-center gap-2 font-mono"
+          style={{ fontSize: '11px', color: 'var(--fm-fg-muted)' }}
+        >
+          <span>Shell: {shell}</span>
+          <span>·</span>
+          <span>密度: {config.layout.density}</span>
         </div>
       </div>
 
@@ -238,8 +246,11 @@ export function TemplatesView({ config, resolved, mode }: PreviewViewProps) {
                       className="flex h-10 w-10 cursor-pointer items-center justify-center transition-colors"
                       style={{
                         borderRadius: 'var(--fm-radius-control)',
-                        backgroundColor: active ? 'var(--fm-primary)' : 'transparent',
-                        color: active ? 'var(--fm-primary-fg)' : 'var(--fm-fg-muted)',
+                        backgroundColor: active ? 'var(--fm-subtle)' : 'transparent',
+                        color: active ? 'var(--fm-fg)' : 'var(--fm-fg-muted)',
+                        border: active
+                          ? '1px solid var(--fm-border-strong)'
+                          : '1px solid transparent',
                       }}
                     >
                       <FmIcon icon={t.icon} config={config} />

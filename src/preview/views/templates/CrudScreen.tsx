@@ -3,7 +3,6 @@ import { Checkbox } from 'radix-ui';
 import { Check, Edit3, RotateCcw, Search } from 'lucide-react';
 import type { ColorMode, FormeConfig } from '@/core';
 import {
-  FmBadge,
   FmButton,
   FmCard,
   FmCardDescription,
@@ -159,8 +158,9 @@ export function CrudScreen({ config, mode }: CrudScreenProps) {
         <div
           className="mb-3 flex flex-wrap items-center justify-between gap-2 px-3 py-2"
           style={{
-            backgroundColor: 'var(--fm-primary-soft)',
-            color: 'var(--fm-primary-soft-fg)',
+            backgroundColor: 'var(--fm-subtle)',
+            color: 'var(--fm-fg)',
+            border: '1px solid var(--fm-border-strong)',
             borderRadius: 'var(--fm-radius-control)',
             fontSize: 'var(--fm-text-xs)',
           }}
@@ -314,21 +314,34 @@ export function CrudScreen({ config, mode }: CrudScreenProps) {
                       className={cellPad}
                       style={{ borderBottom: '1px solid var(--fm-border)', borderRight: bRight }}
                     >
-                      <FmBadge
-                        tone={
-                          row.status === 'running'
-                            ? 'success'
-                            : row.status === 'paused'
-                              ? 'warning'
-                              : 'neutral'
-                        }
+                      <span
+                        className="inline-flex items-center gap-1.5 font-medium whitespace-nowrap"
+                        style={{
+                          color:
+                            row.status === 'archived'
+                              ? 'var(--fm-fg-muted)'
+                              : 'var(--fm-fg)',
+                        }}
                       >
-                        {row.status === 'running'
-                          ? '运行中'
-                          : row.status === 'paused'
-                            ? '已暂停'
-                            : '已归档'}
-                      </FmBadge>
+                        <span
+                          className="h-1.5 w-1.5 shrink-0 rounded-full"
+                          style={{
+                            backgroundColor:
+                              row.status === 'running'
+                                ? 'var(--fm-success)'
+                                : row.status === 'paused'
+                                  ? 'var(--fm-warning)'
+                                  : 'var(--fm-fg-subtle)',
+                          }}
+                        />
+                        <span>
+                          {row.status === 'running'
+                            ? '运行中'
+                            : row.status === 'paused'
+                              ? '已暂停'
+                              : '已归档'}
+                        </span>
+                      </span>
                     </td>
                     <td
                       className={`${cellPad} text-right ${numCls}`}
