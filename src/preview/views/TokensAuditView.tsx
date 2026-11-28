@@ -3,6 +3,7 @@ import { Check, Play, ShieldAlert, ShieldCheck, Wand2 } from 'lucide-react';
 import {
   auditThemeContrast,
   formatOklch,
+  pickAccessibleTextColor,
   sanitizeTokenPrefix,
   type ColorMode,
   type ScaleResult,
@@ -123,6 +124,7 @@ export function TokensAuditView({ config, resolved, mode }: PreviewViewProps) {
                   const cssVar = `--${prefix}-${row.id}-${step}`;
                   const k = `${targetMode}-${row.id}-${step}`;
                   const isCopied = copiedKey === k;
+                  const inkColor = pickAccessibleTextColor(hex);
                   return (
                     <button
                       key={step}
@@ -140,21 +142,14 @@ export function TokensAuditView({ config, resolved, mode }: PreviewViewProps) {
                         <Check
                           size={13}
                           style={{
-                            color: step >= 8 ? '#ffffff' : '#0f172a',
+                            color: inkColor,
                           }}
                         />
                       ) : (
                         <span
-                          className={`text-[10px] font-medium opacity-0 transition-opacity group-hover:opacity-100 ${numCls}`}
+                          className={`text-[10px] font-medium opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 ${numCls}`}
                           style={{
-                            color:
-                              targetMode === 'light'
-                                ? step >= 8
-                                  ? '#ffffff'
-                                  : '#0f172a'
-                                : step >= 9
-                                  ? '#0f172a'
-                                  : '#f8fafc',
+                            color: inkColor,
                           }}
                         >
                           {step}
@@ -481,40 +476,51 @@ export function TokensAuditView({ config, resolved, mode }: PreviewViewProps) {
               </span>
             </div>
             <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
-              {palette.semantic.chart.map((hex, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() =>
-                    void handleCopySwatch(
-                      `chart-${idx}`,
-                      hex,
-                      hex,
-                      `--${prefix}-chart-${idx + 1}`,
-                    )
-                  }
-                  className="flex cursor-pointer flex-col items-center gap-1 p-1.5 transition-transform hover:scale-105"
-                  style={{
-                    backgroundColor: 'var(--fm-subtle)',
-                    border: '1px solid var(--fm-border)',
-                    borderRadius: 'var(--fm-radius-control)',
-                  }}
-                >
-                  <span
-                    className="h-6 w-full"
+              {palette.semantic.chart.map((hex, idx) => {
+                const chartKey = `chart-${idx}`;
+                const isChartCopied = copiedKey === chartKey;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() =>
+                      void handleCopySwatch(
+                        chartKey,
+                        hex,
+                        hex,
+                        `--${prefix}-chart-${idx + 1}`,
+                      )
+                    }
+                    className="flex cursor-pointer flex-col items-center gap-1 p-1.5 transition-transform hover:scale-105"
                     style={{
-                      backgroundColor: hex,
-                      borderRadius: 'var(--fm-radius-badge)',
+                      backgroundColor: 'var(--fm-subtle)',
+                      border: '1px solid var(--fm-border)',
+                      borderRadius: 'var(--fm-radius-control)',
                     }}
-                  />
-                  <span
-                    className={`font-mono ${numCls}`}
-                    style={{ fontSize: '10px', color: 'var(--fm-fg-muted)' }}
                   >
-                    {hex}
-                  </span>
-                </button>
-              ))}
+                    <span
+                      className="flex h-6 w-full items-center justify-center"
+                      style={{
+                        backgroundColor: hex,
+                        borderRadius: 'var(--fm-radius-badge)',
+                      }}
+                    >
+                      {isChartCopied && (
+                        <Check
+                          size={12}
+                          style={{ color: pickAccessibleTextColor(hex) }}
+                        />
+                      )}
+                    </span>
+                    <span
+                      className={`font-mono ${numCls}`}
+                      style={{ fontSize: '10px', color: 'var(--fm-fg-muted)' }}
+                    >
+                      {hex}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>

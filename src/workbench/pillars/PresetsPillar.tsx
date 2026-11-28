@@ -28,7 +28,7 @@ export interface PillarPanelProps {
 
 const ECOSYSTEM_OPTIONS = Object.values(ECOSYSTEM_META).map((eco) => ({
   value: eco.id,
-  label: `${eco.name} (${eco.shortName})`,
+  label: eco.id === 'universal' ? '通用 CSS 变量 (Universal)' : eco.name,
 }));
 
 const FRAMEWORK_OPTIONS: readonly { value: FrameworkId; label: string }[] = [

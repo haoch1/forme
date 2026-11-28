@@ -6,6 +6,8 @@ import {
   FmBadge,
   FmEmptyState,
   FmInput,
+  getFocusRingClass,
+  getInteractiveMotionClass,
   getNumericClass,
 } from '../primitives';
 import { GeneralSection } from './components/GeneralSection';
@@ -91,7 +93,7 @@ export function ComponentsView({ config, resolved, mode }: PreviewViewProps) {
 
   return (
     <div
-      className="mx-auto flex w-full flex-col"
+      className="@container mx-auto flex w-full flex-col"
       style={{
         maxWidth: resolved.spacing.maxContentWidth,
         padding: 'var(--fm-page-padding)',
@@ -99,9 +101,9 @@ export function ComponentsView({ config, resolved, mode }: PreviewViewProps) {
       }}
     >
       {/* Header + Search + Category Pills */}
-      <div className="space-y-3">
-        <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
-          <div>
+      <div className="space-y-3.5">
+        <div className="flex flex-col justify-between gap-3 @3xl:flex-row @3xl:items-center">
+          <div className="min-w-0 flex-1">
             <h2
               className="m-0"
               style={{
@@ -109,9 +111,10 @@ export function ComponentsView({ config, resolved, mode }: PreviewViewProps) {
                 fontWeight: 'var(--fm-heading-weight)',
                 letterSpacing: 'var(--fm-heading-tracking)',
                 color: 'var(--fm-fg)',
+                lineHeight: 1.25,
               }}
             >
-              交互组件全集 (46+ Primitives & Patterns)
+              交互组件全集 (46+ Primitives &amp; Patterns)
             </h2>
             <p
               className="mt-1 mb-0"
@@ -121,7 +124,7 @@ export function ComponentsView({ config, resolved, mode }: PreviewViewProps) {
             </p>
           </div>
 
-          <div className="w-full md:w-72">
+          <div className="w-full shrink-0 @3xl:w-72">
             <FmInput
               config={config}
               controlSize="sm"
@@ -135,7 +138,7 @@ export function ComponentsView({ config, resolved, mode }: PreviewViewProps) {
                     type="button"
                     aria-label="清除搜索"
                     onClick={() => setSearchQuery('')}
-                    className="cursor-pointer opacity-70 hover:opacity-100"
+                    className="inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full opacity-75 transition-opacity hover:opacity-100"
                   >
                     <X size={13} />
                   </button>
@@ -146,15 +149,16 @@ export function ComponentsView({ config, resolved, mode }: PreviewViewProps) {
         </div>
 
         {/* 8 Category Pills */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           {CATEGORIES.map((cat) => {
             const active = activeCategory === cat.id;
             return (
               <button
                 key={cat.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setViewState({ componentCategory: cat.id })}
-                className="inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 font-medium transition-all"
+                className={`inline-flex shrink-0 cursor-pointer items-center gap-2 px-3 py-1.5 font-medium whitespace-nowrap transition-all ${getFocusRingClass(config)} ${getInteractiveMotionClass(config)}`}
                 style={{
                   fontSize: 'var(--fm-text-xs)',
                   borderRadius:
@@ -162,21 +166,25 @@ export function ComponentsView({ config, resolved, mode }: PreviewViewProps) {
                       ? '0px'
                       : 'var(--fm-radius-pill)',
                   backgroundColor: active ? 'var(--fm-primary)' : 'var(--fm-surface)',
-                  color: active ? 'var(--fm-primary-fg)' : 'var(--fm-fg-muted)',
+                  color: active ? 'var(--fm-primary-fg)' : 'var(--fm-fg)',
                   borderWidth: 'max(1px, var(--fm-border-width))',
                   borderStyle: 'solid',
                   borderColor: active ? 'var(--fm-primary)' : 'var(--fm-border)',
                   boxShadow: active ? 'var(--fm-shadow-sm)' : 'none',
                 }}
               >
-                <span>{cat.label}</span>
+                <span className="leading-tight">{cat.label}</span>
                 <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] ${numCls}`}
+                  className={`inline-flex h-[18px] min-w-[20px] shrink-0 items-center justify-center px-1.5 text-[10.5px] font-semibold leading-none ${numCls}`}
                   style={{
+                    borderRadius:
+                      config.surface.radius === 'none'
+                        ? '0px'
+                        : 'var(--fm-radius-pill)',
                     backgroundColor: active
-                      ? 'rgba(255,255,255,0.2)'
+                      ? 'color-mix(in srgb, var(--fm-primary-fg) 16%, transparent)'
                       : 'var(--fm-subtle)',
-                    color: active ? 'var(--fm-primary-fg)' : 'var(--fm-fg-subtle)',
+                    color: active ? 'var(--fm-primary-fg)' : 'var(--fm-fg-muted)',
                   }}
                 >
                   {cat.count}
@@ -203,10 +211,16 @@ export function ComponentsView({ config, resolved, mode }: PreviewViewProps) {
         <div className="flex flex-col" style={{ gap: 'var(--fm-section-gap)' }}>
           {visibleSections.map((sec) => (
             <section key={sec.id} className="space-y-3">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <FmBadge tone="primary" variant="soft">
                   {sec.label}
                 </FmBadge>
+                <span
+                  className={`shrink-0 text-[11px] font-medium ${numCls}`}
+                  style={{ color: 'var(--fm-fg-muted)' }}
+                >
+                  {sec.count} 项
+                </span>
                 <div className="h-px flex-1" style={{ backgroundColor: 'var(--fm-border)' }} />
               </div>
 

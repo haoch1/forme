@@ -276,7 +276,7 @@ function CommandPaletteContent({
 
   return (
     <Dialog.Portal>
-      <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px]" />
+      <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] studio-fade-in" />
       <Dialog.Content
         aria-label="Forme 命令面板"
         onKeyDown={(e) => {
@@ -300,7 +300,7 @@ function CommandPaletteContent({
             }
           }
         }}
-        className="fixed left-1/2 top-[12%] z-50 w-[min(94vw,620px)] -translate-x-1/2 overflow-hidden rounded-xl border border-[var(--studio-border)] bg-[var(--studio-surface)] text-[var(--studio-fg)] text-[13px] shadow-[var(--studio-shadow-lg)] focus:outline-none"
+        className="fixed left-1/2 top-[12%] z-50 w-[min(94vw,620px)] -translate-x-1/2 overflow-hidden rounded-xl border border-[var(--studio-border-strong)] bg-[var(--studio-elevated)] text-[var(--studio-fg)] text-[13px] shadow-[var(--studio-shadow-lg)] studio-pop-in focus:outline-none"
       >
         <Dialog.Title className="sr-only">Forme 快速命令面板</Dialog.Title>
         <Dialog.Description className="sr-only">
@@ -369,7 +369,7 @@ function CommandPaletteContent({
                     <div className="flex items-center gap-2.5 min-w-0">
                       {item.swatchColor ? (
                         <span
-                          className="h-4 w-4 shrink-0 rounded-full border border-black/15"
+                          className="h-4 w-4 shrink-0 rounded-full border border-black/15 dark:border-white/15"
                           style={{ backgroundColor: item.swatchColor }}
                         />
                       ) : (
@@ -378,7 +378,7 @@ function CommandPaletteContent({
                           className={clsx(
                             'shrink-0',
                             active
-                              ? 'text-[var(--studio-accent)]'
+                              ? 'text-[var(--studio-fg)]'
                               : 'text-[var(--studio-fg-muted)]',
                           )}
                         />
@@ -391,7 +391,7 @@ function CommandPaletteContent({
                           className={clsx(
                             'text-[11px] truncate',
                             active
-                              ? 'text-[var(--studio-accent-soft-fg)] opacity-80'
+                              ? 'text-[var(--studio-fg-muted)]'
                               : 'text-[var(--studio-fg-subtle)]',
                           )}
                         >
@@ -400,7 +400,7 @@ function CommandPaletteContent({
                       </div>
                     </div>
                     {active && (
-                      <kbd className="shrink-0 rounded border border-[var(--studio-accent)]/30 bg-[var(--studio-surface)] px-1.5 py-0.5 font-mono text-[10px]">
+                      <kbd className="shrink-0 rounded border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--studio-fg)]">
                         ↵
                       </kbd>
                     )}
@@ -424,7 +424,7 @@ function CommandPaletteContent({
               <kbd className="font-mono">Esc</kbd> 关闭
             </span>
           </div>
-          <span>共 {filtered.length} 项操作</span>
+          <span className="tabular-nums">共 {filtered.length} 项操作</span>
         </div>
       </Dialog.Content>
     </Dialog.Portal>

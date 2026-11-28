@@ -19,12 +19,17 @@ import {
   Check,
   ChevronDown,
   Command,
+  Copy,
   Download,
   Layers,
   PanelRightOpen,
+  Plus,
   Send,
+  Settings,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
+  Star,
   Zap,
 } from 'lucide-react';
 import {
@@ -36,6 +41,7 @@ import {
   auditThemeContrast,
   formatOklch,
   getPresetById,
+  sanitizeTokenPrefix,
 } from '@/core';
 import type { PreviewViewProps } from '../types';
 import {
@@ -53,6 +59,7 @@ import {
   FmSelect,
   FmSkeleton,
   FmSwitch,
+  copyTextToClipboard,
   getCjkClass,
   getModePalette,
   getNumericClass,
@@ -143,8 +150,11 @@ export function OverviewView({ config, resolved, mode }: PreviewViewProps) {
 
   const numCls = getNumericClass(config);
   const cjkCls = getCjkClass(config);
+  const tokenPrefix = sanitizeTokenPrefix(config.engineering.tokenPrefix);
 
   const [loadingBtn, setLoadingBtn] = useState(false);
+  const [starred, setStarred] = useState(false);
+  const [copiedActionToken, setCopiedActionToken] = useState(false);
   const [chartType, setChartType] = useState<'area' | 'bar'>('area');
   const [billing, setBilling] = useState<'monthly' | 'yearly'>('yearly');
   const [members, setMembers] = useState(INITIAL_MEMBERS);
@@ -221,147 +231,158 @@ export function OverviewView({ config, resolved, mode }: PreviewViewProps) {
     >
       {/* Hero Banner */}
       <FmCard config={config}>
-        <div className="flex flex-wrap items-start justify-between gap-4 @3xl:items-center">
-          <div className="min-w-[min(100%,260px)] flex-1">
-            <div className="mb-2.5 flex flex-wrap items-center gap-2">
-              <FmBadge tone="primary" variant="soft">
-                <FmIcon icon={Sparkles} config={config} sizeOffset={-3} />
-                <span>
-                  {preset ? `${preset.name} · ${preset.englishName}` : config.meta.presetId}
-                </span>
-              </FmBadge>
-              <FmBadge tone="secondary" variant="soft">
-                {eco.name}
-              </FmBadge>
-              <FmBadge tone="neutral" variant="outline">
-                表面范式：{paradigm.name}
-              </FmBadge>
-              <FmBadge
-                tone={audit.failedCount === 0 ? 'success' : 'warning'}
-                variant="soft"
+        <div className="flex flex-col gap-3.5">
+          {/* Eyebrow Badge Row: single-line at 1440px (Preset + Ecosystem + Surface Paradigm) */}
+          <div className="flex flex-wrap items-center gap-2">
+            <FmBadge tone="primary" variant="soft">
+              <FmIcon icon={Sparkles} config={config} sizeOffset={-3} />
+              <span>
+                {preset ? `${preset.name} · ${preset.englishName}` : config.meta.presetId}
+              </span>
+            </FmBadge>
+            <FmBadge tone="secondary" variant="soft">
+              {eco.name}
+            </FmBadge>
+            <FmBadge tone="neutral" variant="outline">
+              表面范式：{paradigm.name}
+            </FmBadge>
+          </div>
+
+          <div className="flex flex-wrap items-start justify-between gap-4 @3xl:items-center">
+            <div className="min-w-[min(100%,260px)] flex-1">
+              <h1
+                className="m-0 tracking-tight"
+                style={{
+                  fontSize: 'var(--fm-text-3xl)',
+                  fontWeight: 'var(--fm-heading-weight)',
+                  letterSpacing: 'var(--fm-heading-tracking)',
+                  color: 'var(--fm-fg)',
+                  lineHeight: 1.2,
+                }}
               >
-                <FmIcon icon={ShieldCheck} config={config} sizeOffset={-3} />
-                <span className={numCls}>
-                  WCAG {config.engineering.wcagTarget} · {audit.score}分
-                </span>
-              </FmBadge>
+                {config.meta.projectName}
+              </h1>
+              <p
+                className={`mt-2 mb-0 max-w-2xl ${cjkCls}`}
+                style={{
+                  fontSize: 'var(--fm-text-sm)',
+                  color: 'var(--fm-fg-muted)',
+                }}
+              >
+                以 OKLCH 感知色彩、W3C DTCG 令牌与中文混排规范为底座，实时驱动{' '}
+                {eco.shortName} 与通用前端组件架构。当前采用 {latinFont.name} +{' '}
+                {cjkFont.name}，等宽字族 {monoFont.name}。
+              </p>
             </div>
 
-            <h1
-              className="m-0 tracking-tight"
-              style={{
-                fontSize: 'var(--fm-text-3xl)',
-                fontWeight: 'var(--fm-heading-weight)',
-                letterSpacing: 'var(--fm-heading-tracking)',
-                color: 'var(--fm-fg)',
-                lineHeight: 1.2,
-              }}
-            >
-              {config.meta.projectName}
-            </h1>
-            <p
-              className={`mt-2 mb-0 max-w-2xl ${cjkCls}`}
-              style={{
-                fontSize: 'var(--fm-text-sm)',
-                color: 'var(--fm-fg-muted)',
-              }}
-            >
-              以 OKLCH 感知色彩、W3C DTCG 令牌与中文混排规范为底座，实时驱动{' '}
-              {eco.shortName} 与通用前端组件架构。当前采用 {latinFont.name} +{' '}
-              {cjkFont.name}，等宽字族 {monoFont.name}。
-            </p>
-
-            <div className="mt-4 flex flex-wrap items-center gap-2.5">
-              <div
-                className="inline-flex items-center gap-2 px-2.5 py-1.5"
-                style={{
-                  backgroundColor: 'var(--fm-subtle)',
-                  borderRadius: 'var(--fm-radius-control)',
-                  borderWidth: 'max(1px, var(--fm-border-width))',
-                  borderStyle: 'solid',
-                  borderColor: 'var(--fm-border)',
-                }}
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <FmButton
+                config={config}
+                onClick={() =>
+                  toast({
+                    variant: 'success',
+                    title: '全局令牌快照已推送',
+                    description: `样式模式：${config.components.toastStyle} · 位置：${config.components.toastPosition}`,
+                    actionLabel: '撤销',
+                    onAction: () =>
+                      toast({ variant: 'info', title: '已撤销快照操作' }),
+                  })
+                }
+                leftIcon={<FmIcon icon={Bell} config={config} />}
               >
-                <span
-                  className="h-4 w-4 shrink-0 rounded-full"
-                  style={{
-                    backgroundColor: s.primary,
-                    boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.12)',
-                  }}
-                />
-                <span
-                  className={numCls}
-                  style={{
-                    fontFamily: 'var(--fm-font-mono)',
-                    fontSize: 'var(--fm-text-xs)',
-                    color: 'var(--fm-fg)',
-                  }}
-                >
-                  {s.primary} · {formatOklch(config.color.primary)}
-                </span>
-              </div>
-
-              <div
-                className="inline-flex items-center gap-2 px-2.5 py-1.5"
-                style={{
-                  backgroundColor: 'var(--fm-subtle)',
-                  borderRadius: 'var(--fm-radius-control)',
-                  borderWidth: 'max(1px, var(--fm-border-width))',
-                  borderStyle: 'solid',
-                  borderColor: 'var(--fm-border)',
-                }}
+                触发 Toast
+              </FmButton>
+              <FmButton
+                config={config}
+                variant="outline"
+                onClick={() => setDialogOpen(true)}
+                leftIcon={<FmIcon icon={Layers} config={config} />}
               >
-                <span
-                  className="h-4 w-4 shrink-0 rounded-full"
-                  style={{ backgroundColor: s.secondary }}
-                />
-                <span
-                  className={numCls}
-                  style={{
-                    fontFamily: 'var(--fm-font-mono)',
-                    fontSize: 'var(--fm-text-xs)',
-                    color: 'var(--fm-fg-muted)',
-                  }}
-                >
-                  辅色 {s.secondary}
-                </span>
-              </div>
+                打开 Dialog
+              </FmButton>
+              <FmButton
+                config={config}
+                variant="soft"
+                onClick={() => setDrawerOpen(true)}
+                leftIcon={<FmIcon icon={PanelRightOpen} config={config} />}
+              >
+                打开 Drawer
+              </FmButton>
             </div>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <FmButton
-              config={config}
-              onClick={() =>
-                toast({
-                  variant: 'success',
-                  title: '全局令牌快照已推送',
-                  description: `样式模式：${config.components.toastStyle} · 位置：${config.components.toastPosition}`,
-                  actionLabel: '撤销',
-                  onAction: () =>
-                    toast({ variant: 'info', title: '已撤销快照操作' }),
-                })
-              }
-              leftIcon={<FmIcon icon={Bell} config={config} />}
+          {/* Swatch & Live Compliance Metadata Bar */}
+          <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
+            <div
+              className="inline-flex items-center gap-2 px-2.5 py-1.5"
+              style={{
+                backgroundColor: 'var(--fm-subtle)',
+                borderRadius: 'var(--fm-radius-control)',
+                borderWidth: 'max(1px, var(--fm-border-width))',
+                borderStyle: 'solid',
+                borderColor: 'var(--fm-border)',
+              }}
             >
-              触发 Toast
-            </FmButton>
-            <FmButton
-              config={config}
-              variant="outline"
-              onClick={() => setDialogOpen(true)}
-              leftIcon={<FmIcon icon={Layers} config={config} />}
+              <span
+                className="h-4 w-4 shrink-0 rounded-full"
+                style={{
+                  backgroundColor: s.primary,
+                  boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.12)',
+                }}
+              />
+              <span
+                className={numCls}
+                style={{
+                  fontFamily: 'var(--fm-font-mono)',
+                  fontSize: 'var(--fm-text-xs)',
+                  color: 'var(--fm-fg)',
+                }}
+              >
+                {s.primary} · {formatOklch(config.color.primary)}
+              </span>
+            </div>
+
+            <div
+              className="inline-flex items-center gap-2 px-2.5 py-1.5"
+              style={{
+                backgroundColor: 'var(--fm-subtle)',
+                borderRadius: 'var(--fm-radius-control)',
+                borderWidth: 'max(1px, var(--fm-border-width))',
+                borderStyle: 'solid',
+                borderColor: 'var(--fm-border)',
+              }}
             >
-              打开 Dialog
-            </FmButton>
-            <FmButton
-              config={config}
+              <span
+                className="h-4 w-4 shrink-0 rounded-full"
+                style={{ backgroundColor: s.secondary }}
+              />
+              <span
+                className={numCls}
+                style={{
+                  fontFamily: 'var(--fm-font-mono)',
+                  fontSize: 'var(--fm-text-xs)',
+                  color: 'var(--fm-fg-muted)',
+                }}
+              >
+                辅色 {s.secondary}
+              </span>
+            </div>
+
+            <FmBadge
+              tone={audit.failedCount === 0 ? 'success' : 'warning'}
               variant="soft"
-              onClick={() => setDrawerOpen(true)}
-              leftIcon={<FmIcon icon={PanelRightOpen} config={config} />}
+              className="px-2.5 py-1.5"
+              style={{ borderRadius: 'var(--fm-radius-control)' }}
             >
-              打开 Drawer
-            </FmButton>
+              <FmIcon
+                icon={audit.failedCount === 0 ? ShieldCheck : ShieldAlert}
+                config={config}
+                sizeOffset={-3}
+              />
+              <span className={numCls}>
+                WCAG {config.engineering.wcagTarget} · {audit.score}分 ({audit.passedCount}/{audit.totalCount})
+              </span>
+            </FmBadge>
           </div>
         </div>
       </FmCard>
@@ -499,63 +520,191 @@ export function OverviewView({ config, resolved, mode }: PreviewViewProps) {
       </div>
 
       {/* Main Bento Grid */}
-      <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-12">
+      <div className="grid grid-cols-1 items-stretch gap-4 @3xl:grid-cols-12">
         {/* Action & Button Matrix */}
-        <FmCard config={config} className="min-w-0 @3xl:col-span-6">
-          <FmCardHeader>
-            <div>
-              <FmCardTitle>动作与按钮矩阵 (Action Matrix)</FmCardTitle>
-              <FmCardDescription>
-                默认主按钮变体：{config.components.buttonVariant} · 描边{' '}
-                {config.surface.borderWidth}px · 图标 {config.iconMotion.iconSize}px
-              </FmCardDescription>
-            </div>
-            <FmBadge tone="neutral" variant="outline" className={numCls}>
-              stroke {config.iconMotion.iconStroke}
-            </FmBadge>
-          </FmCardHeader>
+        <FmCard
+          config={config}
+          className="flex h-full min-w-0 flex-col justify-between gap-4 @3xl:col-span-6"
+        >
+          <div className="space-y-4">
+            <FmCardHeader className="mb-0">
+              <div>
+                <FmCardTitle>动作与按钮矩阵 (Action Matrix)</FmCardTitle>
+                <FmCardDescription>
+                  默认主按钮变体：{config.components.buttonVariant} · 描边{' '}
+                  {config.surface.borderWidth}px · 图标 {config.iconMotion.iconSize}px
+                </FmCardDescription>
+              </div>
+              <FmBadge tone="neutral" variant="outline" className={numCls}>
+                stroke {config.iconMotion.iconStroke}
+              </FmBadge>
+            </FmCardHeader>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <FmButton
-              config={config}
-              onClick={() =>
-                toast({
-                  variant: 'info',
-                  title: '执行主操作',
-                  description: `当前主按钮变体为 ${config.components.buttonVariant}`,
-                })
-              }
-              rightIcon={<FmIcon icon={ArrowUpRight} config={config} />}
-            >
-              默认主按钮
-            </FmButton>
-            <FmButton config={config} variant="soft">
-              柔和填充
-            </FmButton>
-            <FmButton config={config} variant="outline">
-              线框次级
-            </FmButton>
-            <FmButton config={config} variant="ghost">
-              幽灵透明
-            </FmButton>
-            <FmButton config={config} variant="danger">
-              危险操作
-            </FmButton>
-            <FmButton
-              config={config}
-              variant="outline"
-              loading={loadingBtn}
-              onClick={() => {
-                setLoadingBtn(true);
-                window.setTimeout(() => setLoadingBtn(false), 1100);
+            <div className="flex flex-wrap items-center gap-2.5">
+              <FmButton
+                config={config}
+                onClick={() =>
+                  toast({
+                    variant: 'info',
+                    title: '执行主操作',
+                    description: `当前主按钮变体为 ${config.components.buttonVariant}`,
+                  })
+                }
+                rightIcon={<FmIcon icon={ArrowUpRight} config={config} />}
+              >
+                默认主按钮
+              </FmButton>
+              <FmButton config={config} variant="soft">
+                柔和填充
+              </FmButton>
+              <FmButton config={config} variant="outline">
+                线框次级
+              </FmButton>
+              <FmButton config={config} variant="ghost">
+                幽灵透明
+              </FmButton>
+              <FmButton config={config} variant="danger">
+                危险操作
+              </FmButton>
+              <FmButton
+                config={config}
+                variant="outline"
+                loading={loadingBtn}
+                onClick={() => {
+                  setLoadingBtn(true);
+                  window.setTimeout(() => setLoadingBtn(false), 1100);
+                }}
+              >
+                {loadingBtn ? '编译中...' : '模拟加载'}
+              </FmButton>
+            </div>
+
+            {/* Sizes & Icon Actions */}
+            <div
+              className="space-y-2.5 pt-3.5"
+              style={{
+                borderTopWidth: 'max(1px, var(--fm-border-width))',
+                borderTopStyle: 'solid',
+                borderTopColor: 'var(--fm-border)',
               }}
             >
-              {loadingBtn ? '编译中...' : '模拟加载'}
-            </FmButton>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span
+                  className="font-medium"
+                  style={{ fontSize: 'var(--fm-text-xs)', color: 'var(--fm-fg)' }}
+                >
+                  尺寸阶梯与图标按钮组 (Sizes &amp; Icon Actions)
+                </span>
+                <span
+                  className={`font-mono ${numCls}`}
+                  style={{ fontSize: '11px', color: 'var(--fm-fg-muted)' }}
+                >
+                  {resolved.spacing.controlHeight.sm}/{resolved.spacing.controlHeight.md}/
+                  {resolved.spacing.controlHeight.lg}px · r:{config.surface.radius}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  {(['sm', 'md', 'lg'] as const).map((sz) => (
+                    <FmButton
+                      key={sz}
+                      config={config}
+                      size={sz}
+                      onClick={() =>
+                        toast({
+                          variant: 'info',
+                          title: `尺寸阶梯 ${sz.toUpperCase()} (${resolved.spacing.controlHeight[sz]}px)`,
+                          description: `变体 ${config.components.buttonVariant} · 圆角 ${resolved.radii.control}px`,
+                        })
+                      }
+                    >
+                      {sz.toUpperCase()}
+                    </FmButton>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <FmButton
+                    config={config}
+                    size="md"
+                    iconOnly
+                    variant={starred ? 'auto' : 'outline'}
+                    aria-label={starred ? '取消收藏设计系统' : '收藏设计系统'}
+                    aria-pressed={starred}
+                    title={starred ? '取消收藏' : '收藏配置'}
+                    onClick={() => {
+                      const next = !starred;
+                      setStarred(next);
+                      toast({
+                        variant: next ? 'success' : 'info',
+                        title: next ? '已收藏当前设计配置' : '已取消收藏',
+                      });
+                    }}
+                  >
+                    <FmIcon
+                      icon={Star}
+                      config={config}
+                      style={starred ? { fill: 'currentColor' } : undefined}
+                    />
+                  </FmButton>
+
+                  <FmButton
+                    config={config}
+                    size="md"
+                    iconOnly
+                    variant="outline"
+                    aria-label="复制主色 CSS 变量"
+                    title="复制主色 CSS 变量"
+                    onClick={() => {
+                      const tokenRef = `var(--${tokenPrefix}-primary)`;
+                      void copyTextToClipboard(tokenRef).then(() => {
+                        setCopiedActionToken(true);
+                        toast({
+                          variant: 'success',
+                          title: '已复制令牌引用',
+                          description: tokenRef,
+                        });
+                        window.setTimeout(() => setCopiedActionToken(false), 1200);
+                      });
+                    }}
+                  >
+                    <FmIcon
+                      icon={copiedActionToken ? Check : Copy}
+                      config={config}
+                    />
+                  </FmButton>
+
+                  <FmButton
+                    config={config}
+                    size="md"
+                    iconOnly
+                    variant="soft"
+                    aria-label="打开实时令牌诊断抽屉"
+                    title="实时令牌诊断"
+                    onClick={() => setDrawerOpen(true)}
+                  >
+                    <FmIcon icon={Settings} config={config} />
+                  </FmButton>
+
+                  <FmButton
+                    config={config}
+                    size="md"
+                    iconOnly
+                    variant="auto"
+                    aria-label="发布或新建设计版本"
+                    title="发布设计系统版本"
+                    onClick={() => setDialogOpen(true)}
+                  >
+                    <FmIcon icon={Plus} config={config} />
+                  </FmButton>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div
-            className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-3"
+            className="flex flex-wrap items-center justify-between gap-3 pt-3"
             style={{
               borderTopWidth: 'max(1px, var(--fm-border-width))',
               borderTopStyle: 'solid',
@@ -587,7 +736,8 @@ export function OverviewView({ config, resolved, mode }: PreviewViewProps) {
                     style={{
                       borderTopLeftRadius: 0,
                       borderBottomLeftRadius: 0,
-                      borderLeft: '1px solid rgba(255,255,255,0.25)',
+                      borderLeft:
+                        '1px solid color-mix(in srgb, currentColor 22%, transparent)',
                       paddingLeft: 8,
                       paddingRight: 8,
                     }}
@@ -668,7 +818,7 @@ export function OverviewView({ config, resolved, mode }: PreviewViewProps) {
         </FmCard>
 
         {/* Live Quick Form Card */}
-        <FmCard config={config} className="min-w-0 @3xl:col-span-6">
+        <FmCard config={config} className="flex h-full min-w-0 flex-col @3xl:col-span-6">
           <FmCardHeader>
             <div>
               <FmCardTitle>响应式表单规范 (Quick Form)</FmCardTitle>
@@ -707,51 +857,56 @@ export function OverviewView({ config, resolved, mode }: PreviewViewProps) {
               </div>
             )}
 
-          <form onSubmit={handleQuickSubmit} className="flex flex-col gap-3">
-            <FmField
-              config={config}
-              label="工作区名称"
-              required
-              error={showProjectError ? projectError : undefined}
-            >
-              <FmInput
+          <form
+            onSubmit={handleQuickSubmit}
+            className="flex flex-1 flex-col justify-between gap-3"
+          >
+            <div className="space-y-3">
+              <FmField
                 config={config}
-                value={projectInput}
-                onChange={(e) => setProjectInput(e.target.value)}
-                onBlur={() => setTouched((t) => ({ ...t, project: true }))}
-                hasError={showProjectError}
-                placeholder="例如：Forme Cloud"
-              />
-            </FmField>
+                label="工作区名称"
+                required
+                error={showProjectError ? projectError : undefined}
+              >
+                <FmInput
+                  config={config}
+                  value={projectInput}
+                  onChange={(e) => setProjectInput(e.target.value)}
+                  onBlur={() => setTouched((t) => ({ ...t, project: true }))}
+                  hasError={showProjectError}
+                  placeholder="例如：Forme Cloud"
+                />
+              </FmField>
 
-            <FmField
-              config={config}
-              label="Webhook 端点"
-              required
-              error={showCallbackError ? callbackError : undefined}
-            >
-              <FmInput
+              <FmField
                 config={config}
-                value={callbackInput}
-                onChange={(e) => setCallbackInput(e.target.value)}
-                onBlur={() => setTouched((t) => ({ ...t, callback: true }))}
-                hasError={showCallbackError}
-                placeholder="https://..."
-              />
-            </FmField>
+                label="Webhook 端点"
+                required
+                error={showCallbackError ? callbackError : undefined}
+              >
+                <FmInput
+                  config={config}
+                  value={callbackInput}
+                  onChange={(e) => setCallbackInput(e.target.value)}
+                  onBlur={() => setTouched((t) => ({ ...t, callback: true }))}
+                  hasError={showCallbackError}
+                  placeholder="https://..."
+                />
+              </FmField>
 
-            <FmField config={config} label="同步频率">
-              <FmSelect
-                config={config}
-                value={freqInput}
-                onValueChange={setFreqInput}
-                options={[
-                  { value: 'realtime', label: '实时增量同步 (Webhook)' },
-                  { value: 'hourly', label: '每小时批量构建' },
-                  { value: 'daily', label: '每日凌晨审计归档' },
-                ]}
-              />
-            </FmField>
+              <FmField config={config} label="同步频率">
+                <FmSelect
+                  config={config}
+                  value={freqInput}
+                  onValueChange={setFreqInput}
+                  options={[
+                    { value: 'realtime', label: '实时增量同步 (Webhook)' },
+                    { value: 'hourly', label: '每小时批量构建' },
+                    { value: 'daily', label: '每日凌晨审计归档' },
+                  ]}
+                />
+              </FmField>
+            </div>
 
             <div className="flex justify-end pt-1">
               <FmButton

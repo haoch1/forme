@@ -12,10 +12,11 @@ import {
   RotateCcw,
   Search,
   ShieldCheck,
-  Sparkles,
   Type,
   Upload,
+  Wand2,
   X,
+  Zap,
 } from 'lucide-react';
 import {
   encodeConfigToHash,
@@ -47,13 +48,13 @@ export interface InspectorPanelProps {
   onCloseMobile?: () => void;
 }
 
-const PILLAR_ICONS: Record<InspectorPillar, typeof Sparkles> = {
-  presets: Sparkles,
+const PILLAR_ICONS: Record<InspectorPillar, typeof Wand2> = {
+  presets: Wand2,
   color: Palette,
   typography: Type,
   surface: Layers,
   layout: LayoutGrid,
-  iconMotion: Sparkles,
+  iconMotion: Zap,
   components: Component,
 };
 
@@ -256,7 +257,7 @@ export function InspectorPanel({
         <div
           role="tablist"
           aria-label="检视器模式"
-          className="grid grid-cols-2 gap-1 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface-muted)] p-0.5"
+          className="grid grid-cols-2 gap-1 rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface-muted)] p-0.5"
         >
           <button
             type="button"
@@ -264,10 +265,10 @@ export function InspectorPanel({
             aria-selected={inspectorMode === 'quick'}
             onClick={() => setViewState({ inspectorMode: 'quick' })}
             className={clsx(
-              'h-7 rounded-[5px] text-[12px] font-medium transition-colors cursor-pointer',
+              'h-7 rounded-[6px] text-[12px] font-medium transition-colors cursor-pointer',
               inspectorMode === 'quick'
-                ? 'bg-[var(--studio-surface)] text-[var(--studio-fg)] border border-[var(--studio-border)] shadow-[var(--studio-shadow-sm)]'
-                : 'text-[var(--studio-fg-muted)] hover:text-[var(--studio-fg)] border border-transparent',
+                ? 'bg-[var(--studio-surface)] text-[var(--studio-fg)] shadow-[var(--studio-shadow-sm)]'
+                : 'text-[var(--studio-fg-muted)] hover:text-[var(--studio-fg)]',
             )}
           >
             精简模式 (Quick)
@@ -278,10 +279,10 @@ export function InspectorPanel({
             aria-selected={inspectorMode === 'expert'}
             onClick={() => setViewState({ inspectorMode: 'expert' })}
             className={clsx(
-              'h-7 rounded-[5px] text-[12px] font-medium transition-colors cursor-pointer',
+              'h-7 rounded-[6px] text-[12px] font-medium transition-colors cursor-pointer',
               inspectorMode === 'expert'
-                ? 'bg-[var(--studio-surface)] text-[var(--studio-fg)] border border-[var(--studio-border)] shadow-[var(--studio-shadow-sm)]'
-                : 'text-[var(--studio-fg-muted)] hover:text-[var(--studio-fg)] border border-transparent',
+                ? 'bg-[var(--studio-surface)] text-[var(--studio-fg)] shadow-[var(--studio-shadow-sm)]'
+                : 'text-[var(--studio-fg-muted)] hover:text-[var(--studio-fg)]',
             )}
           >
             专业 7 支柱 (Expert)
@@ -289,13 +290,25 @@ export function InspectorPanel({
         </div>
       </div>
 
-      {/* Expert 7-Pillar Navigation */}
-      {inspectorMode === 'expert' && (
-        <div className="shrink-0 border-b border-[var(--studio-border)] bg-[var(--studio-surface-muted)] px-2.5 py-2">
-          <div
+      {/* Inspector Body: Quick Single Pane OR Expert 56px Vertical Rail + Pane */}
+      {inspectorMode === 'quick' ? (
+        <div className="flex-1 min-h-0 overflow-y-auto p-3.5">
+          <QuickPanel
+            config={config}
+            updateConfig={updateConfig}
+            applyPreset={applyPreset}
+            onEcosystemSelect={(ecosystem) => setViewState({ exportFormat: ecosystem })}
+            onSwitchToExpert={() => setViewState({ inspectorMode: 'expert' })}
+          />
+        </div>
+      ) : (
+        <div className="flex flex-1 min-h-0 overflow-hidden">
+          {/* Sleek 56px Left Vertical Icon Rail */}
+          <nav
             role="tablist"
             aria-label="七大设计系统支柱"
-            className="grid grid-cols-4 gap-1"
+            aria-orientation="vertical"
+            className="flex w-[56px] shrink-0 flex-col gap-1 overflow-y-auto border-r border-[var(--studio-border)] bg-[var(--studio-surface-muted)] px-1 py-2"
           >
             {PILLAR_LIST.map((pillar) => {
               const active = pillar.id === activePillar;
@@ -310,107 +323,111 @@ export function InspectorPanel({
                   title={`${pillar.label} (${pillar.englishLabel})`}
                   onClick={() => setViewState({ activePillar: pillar.id })}
                   className={clsx(
-                    'relative flex items-center justify-center gap-1 rounded-md border px-1.5 py-1.5 text-[11.5px] font-medium transition-colors cursor-pointer',
+                    'relative flex flex-col items-center justify-center gap-1 rounded-md border py-2 px-1 text-center transition-colors cursor-pointer',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]',
                     active
-                      ? 'border-[var(--studio-accent)] bg-[var(--studio-accent-soft)] text-[var(--studio-accent-soft-fg)]'
-                      : 'border-[var(--studio-border)] bg-[var(--studio-surface)] text-[var(--studio-fg-muted)] hover:text-[var(--studio-fg)] hover:bg-[var(--studio-hover)]',
+                      ? 'border-[var(--studio-border-strong)] bg-[var(--studio-surface)] text-[var(--studio-fg)] shadow-[var(--studio-shadow-sm)]'
+                      : 'border-transparent text-[var(--studio-fg-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-fg)]',
                   )}
                 >
-                  <Icon size={12} className="shrink-0" />
-                  <span className="truncate">{pillar.shortLabel}</span>
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 top-2 bottom-2 w-[2.5px] rounded-r-full bg-[var(--studio-accent)]"
+                    />
+                  )}
+                  <Icon size={15} strokeWidth={active ? 2 : 1.75} className="shrink-0" />
+                  <span className="text-[10.5px] leading-none font-medium tracking-tight">
+                    {pillar.shortLabel}
+                  </span>
                   {matchCount > 0 && (
-                    <span className="ml-0.5 inline-flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-[var(--studio-accent)] px-1 text-[9px] font-semibold text-[var(--studio-accent-fg)]">
+                    <span
+                      aria-label={`${matchCount} 项匹配`}
+                      className="absolute top-1 right-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-[var(--studio-accent)] px-1 text-[9px] font-semibold leading-none text-[var(--studio-accent-fg)] tabular-nums"
+                    >
                       {matchCount}
                     </span>
                   )}
                 </button>
               );
             })}
+          </nav>
+
+          {/* Right Scrollable Pillar Content */}
+          <div className="flex flex-1 min-w-0 flex-col overflow-hidden">
+            <div className="shrink-0 border-b border-[var(--studio-border)] bg-[var(--studio-surface)] px-3.5 py-2.5">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-[12.5px] font-semibold text-[var(--studio-fg)]">
+                  {activePillarMeta.label}
+                </span>
+                <span className="text-[10.5px] font-mono text-[var(--studio-fg-subtle)] truncate">
+                  {activePillarMeta.englishLabel}
+                </span>
+              </div>
+              <p className="mt-0.5 text-[11px] leading-snug text-[var(--studio-fg-subtle)]">
+                {activePillarMeta.description}
+              </p>
+            </div>
+
+            <div className="flex-1 min-h-0 overflow-y-auto p-3.5">
+              {activePillar === 'presets' && (
+                <PresetsPillar
+                  config={config}
+                  updateConfig={updateConfig}
+                  applyPreset={applyPreset}
+                  onEcosystemSelect={(ecosystem) =>
+                    setViewState({ exportFormat: ecosystem })
+                  }
+                  highlightSettingId={highlightSettingId}
+                />
+              )}
+              {activePillar === 'color' && (
+                <ColorPillar
+                  config={config}
+                  resolved={resolved}
+                  updateConfig={updateConfig}
+                  highlightSettingId={highlightSettingId}
+                />
+              )}
+              {activePillar === 'typography' && (
+                <TypographyPillar
+                  config={config}
+                  updateConfig={updateConfig}
+                  highlightSettingId={highlightSettingId}
+                />
+              )}
+              {activePillar === 'surface' && (
+                <SurfacePillar
+                  config={config}
+                  updateConfig={updateConfig}
+                  highlightSettingId={highlightSettingId}
+                />
+              )}
+              {activePillar === 'layout' && (
+                <LayoutPillar
+                  config={config}
+                  updateConfig={updateConfig}
+                  highlightSettingId={highlightSettingId}
+                />
+              )}
+              {activePillar === 'iconMotion' && (
+                <IconMotionPillar
+                  config={config}
+                  updateConfig={updateConfig}
+                  highlightSettingId={highlightSettingId}
+                />
+              )}
+              {activePillar === 'components' && (
+                <ComponentsPillar
+                  config={config}
+                  updateConfig={updateConfig}
+                  highlightSettingId={highlightSettingId}
+                />
+              )}
+            </div>
           </div>
-          <div className="mt-2 flex items-baseline justify-between gap-2 px-0.5">
-            <span className="text-[12px] font-semibold text-[var(--studio-fg)]">
-              {activePillarMeta.label}
-            </span>
-            <span className="text-[10.5px] text-[var(--studio-fg-subtle)] truncate">
-              {activePillarMeta.englishLabel}
-            </span>
-          </div>
-          <p className="mt-0.5 px-0.5 text-[11px] leading-snug text-[var(--studio-fg-subtle)]">
-            {activePillarMeta.description}
-          </p>
         </div>
       )}
-
-      {/* Scrollable Inspector Controls */}
-      <div className="flex-1 min-h-0 overflow-y-auto p-3.5">
-        {inspectorMode === 'quick' ? (
-          <QuickPanel
-            config={config}
-            updateConfig={updateConfig}
-            applyPreset={applyPreset}
-            onEcosystemSelect={(ecosystem) => setViewState({ exportFormat: ecosystem })}
-            onSwitchToExpert={() => setViewState({ inspectorMode: 'expert' })}
-          />
-        ) : (
-          <>
-            {activePillar === 'presets' && (
-              <PresetsPillar
-                config={config}
-                updateConfig={updateConfig}
-                applyPreset={applyPreset}
-                onEcosystemSelect={(ecosystem) =>
-                  setViewState({ exportFormat: ecosystem })
-                }
-                highlightSettingId={highlightSettingId}
-              />
-            )}
-            {activePillar === 'color' && (
-              <ColorPillar
-                config={config}
-                resolved={resolved}
-                updateConfig={updateConfig}
-                highlightSettingId={highlightSettingId}
-              />
-            )}
-            {activePillar === 'typography' && (
-              <TypographyPillar
-                config={config}
-                updateConfig={updateConfig}
-                highlightSettingId={highlightSettingId}
-              />
-            )}
-            {activePillar === 'surface' && (
-              <SurfacePillar
-                config={config}
-                updateConfig={updateConfig}
-                highlightSettingId={highlightSettingId}
-              />
-            )}
-            {activePillar === 'layout' && (
-              <LayoutPillar
-                config={config}
-                updateConfig={updateConfig}
-                highlightSettingId={highlightSettingId}
-              />
-            )}
-            {activePillar === 'iconMotion' && (
-              <IconMotionPillar
-                config={config}
-                updateConfig={updateConfig}
-                highlightSettingId={highlightSettingId}
-              />
-            )}
-            {activePillar === 'components' && (
-              <ComponentsPillar
-                config={config}
-                updateConfig={updateConfig}
-                highlightSettingId={highlightSettingId}
-              />
-            )}
-          </>
-        )}
-      </div>
 
       {/* Sticky Inspector Footer */}
       <div className="shrink-0 space-y-2 border-t border-[var(--studio-border)] bg-[var(--studio-surface-muted)] p-3">
@@ -423,11 +440,11 @@ export function InspectorPanel({
             }}
             title="点击前往「令牌审计」查看双模式 WCAG 2.1 + APCA 明细"
             className={clsx(
-              'inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11.5px] font-medium transition-colors cursor-pointer',
+              'inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11.5px] font-medium transition-opacity cursor-pointer hover:opacity-85',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]',
               wcagHealthy
-                ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15'
-                : 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-500/15',
+                ? 'border-[var(--studio-success-border)] bg-[var(--studio-success-bg)] text-[var(--studio-success-fg)]'
+                : 'border-[var(--studio-warning-border)] bg-[var(--studio-warning-bg)] text-[var(--studio-warning-fg)]',
             )}
           >
             <ShieldCheck size={13} />
@@ -448,26 +465,31 @@ export function InspectorPanel({
               setImportError(null);
               setImportOpen(true);
             }}
-            className="inline-flex h-8 items-center justify-center gap-1 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface)] px-2 text-[11.5px] font-medium text-[var(--studio-fg)] hover:bg-[var(--studio-hover)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]"
+            className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface)] px-2 text-[11.5px] font-medium text-[var(--studio-fg)] transition-colors hover:border-[var(--studio-border-strong)] hover:bg-[var(--studio-hover)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]"
           >
-            <FileJson size={13} />
-            <span className="truncate">导入 JSON</span>
+            <FileJson size={13} className="shrink-0 text-[var(--studio-fg-muted)]" />
+            <span className="whitespace-nowrap">导入 JSON</span>
           </button>
 
           <button
             type="button"
             onClick={() => void handleCopyShareLink()}
-            className="inline-flex h-8 items-center justify-center gap-1 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface)] px-2 text-[11.5px] font-medium text-[var(--studio-fg)] hover:bg-[var(--studio-hover)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]"
+            className={clsx(
+              'inline-flex h-8 items-center justify-center gap-1.5 rounded-md border px-2 text-[11.5px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]',
+              shareCopied
+                ? 'border-[var(--studio-success-border)] bg-[var(--studio-success-bg)] text-[var(--studio-success-fg)]'
+                : 'border-[var(--studio-border)] bg-[var(--studio-surface)] text-[var(--studio-fg)] hover:border-[var(--studio-border-strong)] hover:bg-[var(--studio-hover)]',
+            )}
           >
             {shareCopied ? (
               <>
-                <Check size={13} className="text-emerald-600" />
-                <span className="truncate text-emerald-600">已复制链接</span>
+                <Check size={13} className="shrink-0" />
+                <span className="whitespace-nowrap">已复制</span>
               </>
             ) : (
               <>
-                <Link2 size={13} />
-                <span className="truncate">复制分享链接</span>
+                <Link2 size={13} className="shrink-0 text-[var(--studio-fg-muted)]" />
+                <span className="whitespace-nowrap">分享链接</span>
               </>
             )}
           </button>
@@ -475,11 +497,11 @@ export function InspectorPanel({
           <button
             type="button"
             onClick={handleResetPreset}
-            className="inline-flex h-8 items-center justify-center gap-1 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface)] px-2 text-[11.5px] font-medium text-[var(--studio-fg)] hover:bg-[var(--studio-hover)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]"
+            className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface)] px-2 text-[11.5px] font-medium text-[var(--studio-fg)] transition-colors hover:border-[var(--studio-border-strong)] hover:bg-[var(--studio-hover)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]"
           >
-            <RotateCcw size={13} />
-            <span className="truncate">
-              {resetFlash ? '已重置' : '重置当前预设'}
+            <RotateCcw size={13} className="shrink-0 text-[var(--studio-fg-muted)]" />
+            <span className="whitespace-nowrap">
+              {resetFlash ? '已重置' : '重置预设'}
             </span>
           </button>
         </div>
@@ -488,8 +510,8 @@ export function InspectorPanel({
       {/* Import JSON Modal */}
       <Dialog.Root open={importOpen} onOpenChange={setImportOpen}>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px]" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(92vw,540px)] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-[var(--studio-border)] bg-[var(--studio-surface)] p-5 text-[var(--studio-fg)] text-[13px] shadow-[var(--studio-shadow-lg)] focus:outline-none">
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] studio-fade-in" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(92vw,540px)] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-[var(--studio-border-strong)] bg-[var(--studio-elevated)] p-5 text-[var(--studio-fg)] text-[13px] shadow-[var(--studio-shadow-lg)] studio-pop-in focus:outline-none">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <Dialog.Title className="text-[15px] font-semibold">
@@ -531,7 +553,7 @@ export function InspectorPanel({
                     setImportText(JSON.stringify(config, null, 2));
                     setImportError(null);
                   }}
-                  className="text-[11.5px] font-medium text-[var(--studio-accent)] hover:underline cursor-pointer"
+                  className="text-[11.5px] font-medium text-[var(--studio-fg)] hover:underline cursor-pointer"
                 >
                   填入当前配置作为参考
                 </button>
@@ -550,7 +572,7 @@ export function InspectorPanel({
               />
 
               {importError && (
-                <p className="rounded-md border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 text-[12px] text-red-600 dark:text-red-400">
+                <p className="rounded-md border border-[var(--studio-danger-border)] bg-[var(--studio-danger-bg)] px-2.5 py-1.5 text-[12px] text-[var(--studio-danger-fg)]">
                   {importError}
                 </p>
               )}

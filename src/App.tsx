@@ -82,7 +82,7 @@ export default function App() {
 
       <div className="flex flex-1 min-h-0 overflow-hidden">
         {/* Desktop Sticky / Scrollable Inspector */}
-        <div className="hidden lg:flex w-[348px] xl:w-[372px] shrink-0 border-r border-[var(--studio-border)] bg-[var(--studio-surface)] h-full overflow-hidden">
+        <div className="hidden lg:flex w-[364px] xl:w-[388px] shrink-0 border-r border-[var(--studio-border)] bg-[var(--studio-surface)] h-full overflow-hidden">
           <InspectorPanel config={config} resolved={resolved} audit={audit} />
         </div>
 
@@ -92,10 +92,10 @@ export default function App() {
           onOpenChange={(open) => setViewState({ inspectorOpenMobile: open })}
         >
           <Dialog.Portal>
-            <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[1px] lg:hidden" />
+            <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[1px] studio-fade-in lg:hidden" />
             <Dialog.Content
               aria-label="移动端属性配置面板"
-              className="fixed inset-y-0 left-0 z-50 w-[min(90vw,360px)] border-r border-[var(--studio-border)] bg-[var(--studio-surface)] shadow-[var(--studio-shadow-lg)] focus:outline-none lg:hidden"
+              className="fixed inset-y-0 left-0 z-50 w-[min(92vw,376px)] border-r border-[var(--studio-border)] bg-[var(--studio-surface)] shadow-[var(--studio-shadow-lg)] focus:outline-none lg:hidden"
             >
               <Dialog.Title className="sr-only">设计系统属性配置面板</Dialog.Title>
               <Dialog.Description className="sr-only">

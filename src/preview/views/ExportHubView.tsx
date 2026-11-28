@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import {
   Check,
   Copy,
@@ -27,9 +27,11 @@ import {
   FmCardHeader,
   FmCardTitle,
   copyTextToClipboard,
+  getFocusRingClass,
   getNumericClass,
   usePreviewToast,
 } from '../primitives';
+import { highlightCodeLines, type SyntaxTokenKind } from './exportSyntax';
 
 interface FormatGroup {
   groupLabel: string;
@@ -61,6 +63,16 @@ const FORMAT_GROUPS: FormatGroup[] = [
   },
 ];
 
+const TOKEN_STYLE_MAP: Record<SyntaxTokenKind, CSSProperties> = {
+  plain: { color: 'var(--fm-fg)' },
+  comment: { color: 'var(--fm-fg-muted)', fontStyle: 'italic' },
+  keyword: { color: 'var(--fm-primary-soft-fg)', fontWeight: 600 },
+  key: { color: 'var(--fm-info-soft-fg)' },
+  string: { color: 'var(--fm-success-soft-fg)' },
+  number: { color: 'var(--fm-warning-soft-fg)' },
+  punct: { color: 'var(--fm-fg-muted)' },
+};
+
 function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -83,6 +95,7 @@ export function ExportHubView({ config, resolved }: PreviewViewProps) {
     'src/styles/tokens.css',
   );
   const [copiedCode, setCopiedCode] = useState(false);
+  const [copiedCmd, setCopiedCmd] = useState(false);
 
   const allValidIds = useMemo(
     () => new Set(FORMAT_GROUPS.flatMap((g) => g.items.map((i) => i.id))),
@@ -169,6 +182,12 @@ export function ExportHubView({ config, resolved }: PreviewViewProps) {
       : exportPayload.code;
 
   const codeLines = useMemo(() => displayedCode.split('\n'), [displayedCode]);
+  const highlightedLines = useMemo(
+    () => highlightCodeLines(codeLines, exportPayload.language),
+    [codeLines, exportPayload.language],
+  );
+
+  const manifestKeys = useMemo(() => Object.keys(starterFiles), [starterFiles]);
 
   const handleCopyCode = async () => {
     await copyTextToClipboard(displayedCode);
@@ -179,6 +198,13 @@ export function ExportHubView({ config, resolved }: PreviewViewProps) {
       description: `共 ${codeLines.length} 行代码`,
     });
     window.setTimeout(() => setCopiedCode(false), 1500);
+  };
+
+  const handleCopyCommand = async () => {
+    await copyTextToClipboard(exportPayload.installCommand);
+    setCopiedCmd(true);
+    toast({ variant: 'success', title: '已复制命令' });
+    window.setTimeout(() => setCopiedCmd(false), 1300);
   };
 
   const handleDownloadSingle = () => {
@@ -207,7 +233,7 @@ export function ExportHubView({ config, resolved }: PreviewViewProps) {
 
   return (
     <div
-      className="mx-auto flex w-full flex-col"
+      className="@container mx-auto flex w-full flex-col"
       style={{
         maxWidth: resolved.spacing.maxContentWidth,
         padding: 'var(--fm-page-padding)',
@@ -215,14 +241,16 @@ export function ExportHubView({ config, resolved }: PreviewViewProps) {
       }}
     >
       {/* Header Banner */}
-      <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
-        <div>
+      <div className="flex flex-col justify-between gap-3 @3xl:flex-row @3xl:items-center">
+        <div className="min-w-0 flex-1">
           <h2
             className="m-0"
             style={{
               fontSize: 'var(--fm-text-2xl)',
               fontWeight: 'var(--fm-heading-weight)',
+              letterSpacing: 'var(--fm-heading-tracking)',
               color: 'var(--fm-fg)',
+              lineHeight: 1.25,
             }}
           >
             多生态代码与标准导出中心 (Export Hub)
@@ -237,6 +265,7 @@ export function ExportHubView({ config, resolved }: PreviewViewProps) {
 
         <FmButton
           config={config}
+          className="shrink-0 self-start @3xl:self-auto"
           onClick={handleDownloadZip}
           leftIcon={<FileArchive size={15} />}
         >
@@ -245,14 +274,14 @@ export function ExportHubView({ config, resolved }: PreviewViewProps) {
       </div>
 
       {/* Main Split Area */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[270px_1fr]">
+      <div className="grid grid-cols-1 items-start gap-4 @3xl:grid-cols-[264px_1fr]">
         {/* Format Selector */}
-        <FmCard config={config} className="space-y-4">
+        <FmCard config={config} className="min-w-0 space-y-4">
           {FORMAT_GROUPS.map((group) => (
             <div key={group.groupLabel} className="space-y-1.5">
               <div
                 className="px-1 font-semibold"
-                style={{ fontSize: '11px', color: 'var(--fm-fg-subtle)' }}
+                style={{ fontSize: '11px', color: 'var(--fm-fg-muted)' }}
               >
                 {group.groupLabel}
               </div>
@@ -267,7 +296,7 @@ export function ExportHubView({ config, resolved }: PreviewViewProps) {
                         setShowSecondary(false);
                         setViewState({ exportFormat: item.id });
                       }}
-                      className="flex w-full cursor-pointer items-center justify-between gap-2 px-2.5 py-1.5 text-left transition-colors"
+                      className={`flex w-full cursor-pointer items-center justify-between gap-2 px-2.5 py-1.5 text-left transition-colors ${getFocusRingClass(config)}`}
                       style={{
                         fontSize: 'var(--fm-text-xs)',
                         borderRadius: 'var(--fm-radius-control)',
@@ -280,15 +309,18 @@ export function ExportHubView({ config, resolved }: PreviewViewProps) {
                         fontWeight: active ? 600 : 400,
                       }}
                     >
-                      <span className="truncate">{item.label}</span>
+                      <span className="min-w-0 truncate">{item.label}</span>
                       {item.badge && (
                         <span
-                          className="shrink-0 rounded px-1.5 py-0.5 text-[10px]"
+                          className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium leading-none"
                           style={{
                             backgroundColor: active
                               ? 'var(--fm-surface)'
                               : 'var(--fm-subtle)',
-                            color: 'var(--fm-fg-muted)',
+                            color: active
+                              ? 'var(--fm-primary-soft-fg)'
+                              : 'var(--fm-fg-muted)',
+                            border: '1px solid var(--fm-border)',
                           }}
                         >
                           {item.badge}
@@ -303,27 +335,44 @@ export function ExportHubView({ config, resolved }: PreviewViewProps) {
         </FmCard>
 
         {/* Code Viewer */}
-        <FmCard config={config} className="min-w-0">
-          <FmCardHeader className="flex-wrap">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <FmCardTitle className="flex items-center gap-2">
-                  <FileCode2 size={16} style={{ color: 'var(--fm-primary)' }} />
-                  <span className="font-mono" style={{ fontSize: 'var(--fm-text-sm)' }}>
+        <FmCard config={config} className="min-w-0 overflow-hidden">
+          <FmCardHeader
+            className="flex-wrap items-center gap-3 pb-3"
+            style={{ borderBottom: '1px solid var(--fm-border)' }}
+          >
+            <div className="min-w-0 flex-1">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                <FmCardTitle className="flex min-w-0 max-w-full items-center gap-2">
+                  <FileCode2
+                    size={16}
+                    className="shrink-0"
+                    style={{ color: 'var(--fm-primary)' }}
+                  />
+                  <span
+                    className="truncate font-mono"
+                    title={displayedFilename}
+                    style={{ fontSize: 'var(--fm-text-sm)' }}
+                  >
                     {displayedFilename}
                   </span>
                 </FmCardTitle>
-                <FmBadge tone="neutral" variant="outline">
+                <FmBadge tone="neutral" variant="outline" className="shrink-0">
                   {exportPayload.language}
                 </FmBadge>
-                <FmBadge tone="primary" variant="soft" className={numCls}>
+                <FmBadge
+                  tone="primary"
+                  variant="soft"
+                  className={`shrink-0 ${numCls}`}
+                >
                   {codeLines.length} 行
                 </FmBadge>
               </div>
-              <FmCardDescription>{exportPayload.description}</FmCardDescription>
+              <FmCardDescription className="mt-1">
+                {exportPayload.description}
+              </FmCardDescription>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
               {exportPayload.secondaryFilename && (
                 <FmButton
                   config={config}
@@ -356,19 +405,24 @@ export function ExportHubView({ config, resolved }: PreviewViewProps) {
             </div>
           </FmCardHeader>
 
-          {/* Install Command Pill */}
+          {/* Install Command Box */}
           <div
-            className="mb-3 flex items-center justify-between gap-2 px-3 py-2"
+            className="mb-3 flex items-center justify-between gap-3 px-3 py-2"
             style={{
               backgroundColor: 'var(--fm-subtle)',
               border: '1px solid var(--fm-border)',
               borderRadius: 'var(--fm-radius-control)',
             }}
           >
-            <div className="flex min-w-0 items-center gap-2">
-              <Terminal size={13} style={{ color: 'var(--fm-primary)', flexShrink: 0 }} />
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              <Terminal
+                size={13}
+                className="shrink-0"
+                style={{ color: 'var(--fm-primary)' }}
+              />
               <code
-                className="truncate"
+                className="block min-w-0 flex-1 truncate select-all"
+                title={exportPayload.installCommand}
                 style={{
                   fontFamily: 'var(--fm-font-mono)',
                   fontSize: 'var(--fm-text-xs)',
@@ -380,95 +434,117 @@ export function ExportHubView({ config, resolved }: PreviewViewProps) {
             </div>
             <button
               type="button"
-              onClick={async () => {
-                await copyTextToClipboard(exportPayload.installCommand);
-                toast({ variant: 'success', title: '已复制命令' });
-              }}
-              className="shrink-0 cursor-pointer rounded px-2 py-0.5 text-[11px]"
+              onClick={() => void handleCopyCommand()}
+              className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium transition-colors ${getFocusRingClass(config)}`}
               style={{
                 backgroundColor: 'var(--fm-surface)',
                 color: 'var(--fm-fg)',
-                border: '1px solid var(--fm-border)',
+                border: '1px solid var(--fm-border-strong)',
+                borderRadius: 'var(--fm-radius-badge)',
               }}
             >
-              复制命令
+              {copiedCmd ? (
+                <Check size={11} style={{ color: 'var(--fm-success-soft-fg)' }} />
+              ) : (
+                <Copy size={11} />
+              )}
+              <span>{copiedCmd ? '已复制' : '复制命令'}</span>
             </button>
           </div>
 
           {/* Starter Manifest Virtual File Picker */}
           {activeFormat === 'starter-manifest' && (
             <div
-              className="mb-3 flex flex-wrap gap-1.5 p-2.5"
+              className="mb-3 p-3"
               style={{
                 backgroundColor: 'var(--fm-subtle)',
                 border: '1px solid var(--fm-border)',
                 borderRadius: 'var(--fm-radius-control)',
               }}
             >
-              <div
-                className="mr-2 flex items-center gap-1 font-medium"
-                style={{ fontSize: '11px', color: 'var(--fm-fg-muted)' }}
-              >
-                <FolderOpen size={13} />
-                <span>ZIP 虚拟目录：</span>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <div
+                  className="flex items-center gap-1.5 font-medium"
+                  style={{ fontSize: '11.5px', color: 'var(--fm-fg)' }}
+                >
+                  <FolderOpen size={13} style={{ color: 'var(--fm-primary)' }} />
+                  <span>ZIP 虚拟目录清单</span>
+                </div>
+                <span
+                  className={`font-mono text-[11px] ${numCls}`}
+                  style={{ color: 'var(--fm-fg-muted)' }}
+                >
+                  {manifestKeys.length} 个文件
+                </span>
               </div>
-              {Object.keys(starterFiles).map((filePath) => {
-                const active = displayedFilename === filePath;
-                return (
-                  <button
-                    key={filePath}
-                    type="button"
-                    onClick={() => setSelectedManifestFile(filePath)}
-                    className="cursor-pointer px-2 py-0.5 font-mono text-[11px]"
-                    style={{
-                      borderRadius: 'var(--fm-radius-badge)',
-                      backgroundColor: active ? 'var(--fm-primary)' : 'var(--fm-surface)',
-                      color: active ? 'var(--fm-primary-fg)' : 'var(--fm-fg)',
-                      border: '1px solid var(--fm-border)',
-                    }}
-                  >
-                    {filePath}
-                  </button>
-                );
-              })}
+              <div className="flex flex-wrap items-center gap-1.5">
+                {manifestKeys.map((filePath) => {
+                  const active = displayedFilename === filePath;
+                  return (
+                    <button
+                      key={filePath}
+                      type="button"
+                      onClick={() => setSelectedManifestFile(filePath)}
+                      className={`max-w-full cursor-pointer truncate px-2.5 py-1 font-mono text-[11px] leading-tight transition-colors ${getFocusRingClass(config)}`}
+                      style={{
+                        borderRadius: 'var(--fm-radius-badge)',
+                        backgroundColor: active
+                          ? 'var(--fm-primary)'
+                          : 'var(--fm-surface)',
+                        color: active ? 'var(--fm-primary-fg)' : 'var(--fm-fg)',
+                        border: `1px solid ${active ? 'var(--fm-primary)' : 'var(--fm-border-strong)'}`,
+                      }}
+                    >
+                      {filePath}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
 
-          {/* Line-Numbered Code Viewer */}
+          {/* Line-Numbered Syntax-Highlighted Code Viewer */}
           <div
-            className="max-h-[540px] overflow-auto"
+            className="max-h-[540px] w-full overflow-auto"
             style={{
               backgroundColor: 'var(--fm-canvas)',
-              border: '1px solid var(--fm-border)',
+              border: '1px solid var(--fm-border-strong)',
               borderRadius: 'var(--fm-radius-control)',
             }}
           >
             <table
-              className="w-full border-collapse"
+              className="w-full min-w-full border-collapse"
               style={{
                 fontFamily: 'var(--fm-font-mono)',
                 fontSize: '12px',
-                lineHeight: 1.6,
+                lineHeight: 1.65,
               }}
             >
               <tbody>
-                {codeLines.map((line, idx) => (
+                {highlightedLines.map((lineTokens, idx) => (
                   <tr key={idx}>
                     <td
-                      className={`w-12 px-3 py-0.5 text-right select-none ${numCls}`}
+                      className={`sticky left-0 z-10 w-12 min-w-12 px-3 py-0.5 text-right select-none ${numCls}`}
                       style={{
-                        color: 'var(--fm-fg-subtle)',
-                        borderRight: '1px solid var(--fm-border)',
+                        backgroundColor: 'var(--fm-subtle)',
+                        color: 'var(--fm-fg-muted)',
+                        borderRight: '1px solid var(--fm-border-strong)',
                         userSelect: 'none',
                       }}
                     >
                       {idx + 1}
                     </td>
                     <td
-                      className="px-3 py-0.5 whitespace-pre"
+                      className="px-3.5 py-0.5 whitespace-pre"
                       style={{ color: 'var(--fm-fg)' }}
                     >
-                      {line || ' '}
+                      {lineTokens.length === 0
+                        ? ' '
+                        : lineTokens.map((tok, tokIdx) => (
+                            <span key={tokIdx} style={TOKEN_STYLE_MAP[tok.kind]}>
+                              {tok.text}
+                            </span>
+                          ))}
                     </td>
                   </tr>
                 ))}

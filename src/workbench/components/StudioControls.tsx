@@ -1,14 +1,19 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { clsx } from 'clsx';
-import { ChevronDown, Check } from 'lucide-react';
+import { Select } from 'radix-ui';
+import { Check, ChevronDown, Copy } from 'lucide-react';
 import {
   BRAND_SWATCHES,
+  ECOSYSTEM_META,
   PRESETS,
   formatOklch,
   hexToOklch,
   oklchToSrgbHex,
+  pickAccessibleTextColor,
   type OklchColor,
+  type SurfaceParadigm,
 } from '@/core';
+import { copyTextToClipboard } from '../utils';
 
 export interface StudioFieldProps {
   settingId?: string;
@@ -213,34 +218,55 @@ export function StudioSelect<T extends string | number>({
   onChange,
   ariaLabel,
 }: StudioSelectProps<T>) {
-  const id = useId();
   return (
-    <div className="relative">
-      <select
-        id={id}
+    <Select.Root
+      value={String(value)}
+      onValueChange={(nextValue) => {
+        const matched = options.find((opt) => String(opt.value) === nextValue);
+        if (matched) onChange(matched.value);
+      }}
+    >
+      <Select.Trigger
         aria-label={ariaLabel}
-        value={String(value)}
-        onChange={(e) => {
-          const matched = options.find((opt) => String(opt.value) === e.target.value);
-          if (matched) onChange(matched.value);
-        }}
         className={clsx(
-          'h-8 w-full appearance-none rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface)]',
-          'pl-2.5 pr-8 text-[12.5px] text-[var(--studio-fg)] transition-colors cursor-pointer',
-          'hover:border-[var(--studio-border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]',
+          'inline-flex h-8 w-full items-center justify-between gap-2 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface)]',
+          'px-2.5 text-[12.5px] text-[var(--studio-fg)] transition-colors cursor-pointer',
+          'hover:border-[var(--studio-border-strong)] hover:bg-[var(--studio-hover)]/40',
+          'data-[state=open]:border-[var(--studio-border-strong)] data-[state=open]:ring-2 data-[state=open]:ring-[var(--studio-ring)]',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]',
         )}
       >
-        {options.map((opt) => (
-          <option key={String(opt.value)} value={String(opt.value)}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
-      <ChevronDown
-        size={14}
-        className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--studio-fg-subtle)]"
-      />
-    </div>
+        <span className="truncate text-left">
+          <Select.Value />
+        </span>
+        <Select.Icon className="shrink-0 text-[var(--studio-fg-subtle)]">
+          <ChevronDown size={13.5} />
+        </Select.Icon>
+      </Select.Trigger>
+
+      <Select.Portal>
+        <Select.Content
+          position="popper"
+          sideOffset={5}
+          className="z-[70] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-lg border border-[var(--studio-border-strong)] bg-[var(--studio-elevated)] p-1 text-[var(--studio-fg)] shadow-[var(--studio-shadow-lg)] studio-pop-in"
+        >
+          <Select.Viewport className="max-h-64 overflow-y-auto">
+            {options.map((opt) => (
+              <Select.Item
+                key={String(opt.value)}
+                value={String(opt.value)}
+                className="relative flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-[12.5px] text-[var(--studio-fg)] outline-none select-none data-[highlighted]:bg-[var(--studio-hover)] data-[state=checked]:bg-[var(--studio-accent-soft)] data-[state=checked]:font-medium data-[state=checked]:text-[var(--studio-accent-soft-fg)]"
+              >
+                <Select.ItemText>{opt.label}</Select.ItemText>
+                <Select.ItemIndicator className="shrink-0 text-[var(--studio-fg)]">
+                  <Check size={13} />
+                </Select.ItemIndicator>
+              </Select.Item>
+            ))}
+          </Select.Viewport>
+        </Select.Content>
+      </Select.Portal>
+    </Select.Root>
   );
 }
 
@@ -295,8 +321,10 @@ export function StudioToggle({
       >
         <span
           className={clsx(
-            'inline-block h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform',
-            checked ? 'translate-x-4' : 'translate-x-0.5',
+            'inline-block h-3.5 w-3.5 rounded-full shadow-xs transition-transform',
+            checked
+              ? 'translate-x-4 bg-[var(--studio-accent-fg)]'
+              : 'translate-x-0.5 bg-white dark:bg-zinc-300 ring-1 ring-black/10',
           )}
         />
       </button>
@@ -380,7 +408,7 @@ function GradientSlider({
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_1px_4px_rgba(0,0,0,0.35)]"
+          className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_1px_4px_rgba(0,0,0,0.45)] ring-1 ring-black/25 transition-transform duration-100"
           style={{ left: `${pct}%`, backgroundColor: thumbColor }}
         />
         <input
@@ -410,8 +438,18 @@ export function OklchColorPicker({
   compact = false,
 }: OklchColorPickerProps) {
   const currentHex = oklchToSrgbHex(primary);
+  const oklchText = formatOklch(primary);
   const [draftHex, setDraftHex] = useState<string | null>(null);
+  const [oklchCopied, setOklchCopied] = useState(false);
   const displayHex = draftHex ?? currentHex;
+
+  const handleCopyOklch = async () => {
+    const ok = await copyTextToClipboard(oklchText);
+    if (ok) {
+      setOklchCopied(true);
+      window.setTimeout(() => setOklchCopied(false), 1500);
+    }
+  };
 
   const tryCommitHex = (raw: string, allowShort: boolean) => {
     const cleaned = raw.trim();
@@ -444,50 +482,67 @@ export function OklchColorPicker({
 
   return (
     <div className="space-y-3 rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface-muted)] p-2.5">
-      {/* Selected Swatch + HEX Input */}
+      {/* Selected Swatch + HEX Input + Click-to-Copy OKLCH Pill */}
       <div className="flex items-center gap-2">
         <span
           className="h-8 w-8 shrink-0 rounded-md border border-[var(--studio-border-strong)] shadow-inner"
           style={{ backgroundColor: currentHex }}
-          title={`${currentHex} · ${formatOklch(primary)}`}
+          title={`${currentHex} · ${oklchText}`}
         />
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5">
-            <input
-              type="text"
-              aria-label="主品牌色 HEX 值"
-              value={displayHex}
-              onFocus={() => setDraftHex(currentHex)}
-              onChange={(e) => {
-                const next = e.target.value;
-                setDraftHex(next);
-                tryCommitHex(next, false);
-              }}
-              onBlur={() => {
+        <div className="flex flex-1 min-w-0 items-center gap-1.5">
+          <input
+            type="text"
+            aria-label="主品牌色 HEX 值"
+            value={displayHex}
+            onFocus={() => setDraftHex(currentHex)}
+            onChange={(e) => {
+              const next = e.target.value;
+              setDraftHex(next);
+              tryCommitHex(next, false);
+            }}
+            onBlur={() => {
+              if (draftHex !== null) {
+                tryCommitHex(draftHex, true);
+                setDraftHex(null);
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
                 if (draftHex !== null) {
                   tryCommitHex(draftHex, true);
                   setDraftHex(null);
                 }
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  if (draftHex !== null) {
-                    tryCommitHex(draftHex, true);
-                    setDraftHex(null);
-                  }
-                  (e.currentTarget as HTMLInputElement).blur();
-                } else if (e.key === 'Escape') {
-                  setDraftHex(null);
-                  (e.currentTarget as HTMLInputElement).blur();
-                }
-              }}
-              maxLength={7}
-              className="h-7 w-24 rounded border border-[var(--studio-border)] bg-[var(--studio-surface)] px-2 font-mono text-[12px] text-[var(--studio-fg)] focus:border-[var(--studio-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--studio-ring)]"
-            />
-            <span className="truncate font-mono text-[10.5px] text-[var(--studio-fg-subtle)]">
-              {formatOklch(primary)}
+                (e.currentTarget as HTMLInputElement).blur();
+              } else if (e.key === 'Escape') {
+                setDraftHex(null);
+                (e.currentTarget as HTMLInputElement).blur();
+              }
+            }}
+            maxLength={7}
+            className="h-7 w-[82px] shrink-0 rounded border border-[var(--studio-border)] bg-[var(--studio-surface)] px-2 font-mono text-[12px] text-[var(--studio-fg)] focus:border-[var(--studio-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--studio-ring)]"
+          />
+          <button
+            type="button"
+            onClick={() => void handleCopyOklch()}
+            title={`点击复制 ${oklchText}`}
+            aria-label={`复制 OKLCH 色值 ${oklchText}`}
+            className={clsx(
+              'inline-flex h-7 min-w-0 flex-1 items-center justify-between gap-1.5 rounded-md border px-2 font-mono text-[10.5px] transition-colors cursor-pointer',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]',
+              oklchCopied
+                ? 'border-[var(--studio-success-border)] bg-[var(--studio-success-bg)] text-[var(--studio-success-fg)]'
+                : 'border-[var(--studio-border)] bg-[var(--studio-surface)] text-[var(--studio-fg-muted)] hover:border-[var(--studio-border-strong)] hover:text-[var(--studio-fg)]',
+            )}
+          >
+            <span className="truncate">
+              {oklchCopied ? '已复制' : oklchText}
             </span>
-          </div>
+            {oklchCopied ? (
+              <Check size={11} className="shrink-0" />
+            ) : (
+              <Copy size={11} className="shrink-0 opacity-65" />
+            )}
+          </button>
         </div>
       </div>
 
@@ -509,15 +564,21 @@ export function OklchColorPicker({
                 onChange({ ...swatch.oklch });
               }}
               className={clsx(
-                'relative flex h-6 w-full items-center justify-center rounded border transition-transform cursor-pointer',
-                'hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]',
+                'relative flex h-6 w-full items-center justify-center rounded-md border transition-all duration-150 cursor-pointer',
+                'hover:scale-[1.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]',
                 isMatch
-                  ? 'border-[var(--studio-fg)] ring-2 ring-[var(--studio-accent)] ring-offset-1 ring-offset-[var(--studio-surface-muted)]'
-                  : 'border-black/15',
+                  ? 'border-transparent ring-2 ring-[var(--studio-fg)] ring-offset-2 ring-offset-[var(--studio-surface-muted)]'
+                  : 'border-black/15 dark:border-white/15',
               )}
               style={{ backgroundColor: swatch.hex }}
             >
-              {isMatch && <Check size={12} className="text-white drop-shadow" />}
+              {isMatch && (
+                <Check
+                  size={12}
+                  strokeWidth={2.5}
+                  style={{ color: pickAccessibleTextColor(swatch.hex) }}
+                />
+              )}
             </button>
           );
         })}
@@ -563,6 +624,15 @@ export function OklchColorPicker({
   );
 }
 
+const PARADIGM_SHORT_ZH: Record<SurfaceParadigm, string> = {
+  bordered: '线框',
+  elevated: '浮层',
+  flat: '扁平',
+  tinted: '微色',
+  glass: '玻璃',
+  brutalist: '粗野',
+};
+
 export interface PresetCardsGridProps {
   activePresetId: string;
   onSelect: (presetId: string) => void;
@@ -580,6 +650,8 @@ export function PresetCardsGrid({
         const active = preset.id === activePresetId;
         const primaryHex = oklchToSrgbHex(preset.config.color.primary);
         const isDark = preset.config.color.mode === 'dark';
+        const paradigmLabel = PARADIGM_SHORT_ZH[preset.config.surface.paradigm];
+        const ecoShortName = ECOSYSTEM_META[preset.config.meta.ecosystem].shortName;
 
         return (
           <button
@@ -588,19 +660,38 @@ export function PresetCardsGrid({
             title={`${preset.name} (${preset.englishName}) — ${preset.tagline}`}
             onClick={() => onSelect(preset.id)}
             className={clsx(
-              'group flex flex-col gap-1 rounded-md border p-2 text-left transition-colors cursor-pointer',
+              'group flex flex-col gap-1 rounded-md border px-2 py-2 text-left transition-colors cursor-pointer',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]',
               active
-                ? 'border-[var(--studio-accent)] bg-[var(--studio-accent-soft)]'
+                ? 'border-[var(--studio-accent)] bg-[var(--studio-accent-soft)] shadow-[var(--studio-shadow-sm)]'
                 : 'border-[var(--studio-border)] bg-[var(--studio-surface)] hover:border-[var(--studio-border-strong)] hover:bg-[var(--studio-hover)]',
             )}
           >
             <div className="flex items-center justify-between gap-1.5 w-full">
               <div className="flex items-center gap-1.5 min-w-0">
+                {/* Mini 3-part theme preview badge (Canvas + Surface + Brand Dot) */}
                 <span
-                  className="h-3 w-3 shrink-0 rounded-full border border-black/15"
-                  style={{ backgroundColor: primaryHex }}
-                />
+                  aria-hidden="true"
+                  className={clsx(
+                    'inline-flex h-4 shrink-0 items-center gap-[3px] rounded-[5px] border px-1',
+                    isDark
+                      ? 'border-white/15 bg-zinc-900'
+                      : 'border-black/10 bg-zinc-100',
+                  )}
+                >
+                  <span
+                    className={clsx(
+                      'h-2 w-2 rounded-[2px]',
+                      isDark
+                        ? 'bg-zinc-700'
+                        : 'bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.06)]',
+                    )}
+                  />
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: primaryHex }}
+                  />
+                </span>
                 <span
                   className={clsx(
                     'text-[12px] font-semibold truncate',
@@ -612,18 +703,18 @@ export function PresetCardsGrid({
               </div>
               <span
                 className={clsx(
-                  'shrink-0 rounded px-1 py-px text-[9.5px] font-medium border',
-                  isDark
-                    ? 'border-slate-700 bg-slate-900 text-slate-200'
-                    : 'border-[var(--studio-border)] bg-[var(--studio-surface-muted)] text-[var(--studio-fg-subtle)]',
+                  'shrink-0 rounded px-1.5 py-px text-[10px] font-medium border',
+                  active
+                    ? 'border-[var(--studio-border-strong)] bg-[var(--studio-surface)] text-[var(--studio-fg)]'
+                    : 'border-[var(--studio-border)] bg-[var(--studio-surface-muted)] text-[var(--studio-fg-muted)]',
                 )}
               >
-                {preset.config.surface.paradigm}
+                {paradigmLabel}
               </span>
             </div>
             {!compact && (
               <span className="text-[10.5px] text-[var(--studio-fg-subtle)] truncate w-full">
-                {preset.englishName} · {preset.config.meta.ecosystem}
+                {preset.englishName} · {ecoShortName}
               </span>
             )}
           </button>

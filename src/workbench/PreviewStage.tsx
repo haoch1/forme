@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { clsx } from 'clsx';
+import { Moon, Sun } from 'lucide-react';
 import {
   ECOSYSTEM_META,
   buildPreviewCssVars,
@@ -61,6 +62,8 @@ interface PreviewViewportFrameProps {
   ecosystemName: string;
   diffCount: number;
   splitActive: boolean;
+  primaryHex: string;
+  onToggleMode?: () => void;
 }
 
 function PreviewViewportFrame({
@@ -74,6 +77,8 @@ function PreviewViewportFrame({
   ecosystemName,
   diffCount,
   splitActive,
+  primaryHex,
+  onToggleMode,
 }: PreviewViewportFrameProps) {
   const [portalEl, setPortalEl] = useState<HTMLElement | null>(null);
   const cssVars = useMemo(() => buildPreviewCssVars(resolved, mode), [resolved, mode]);
@@ -84,33 +89,53 @@ function PreviewViewportFrame({
     <section
       aria-label={`${mode === 'light' ? '亮色' : '暗色'}预览视口`}
       className={clsx(
-        'flex flex-col overflow-hidden rounded-xl border border-[var(--studio-border)] bg-[var(--studio-surface)] shadow-[var(--studio-shadow-md)]',
+        'flex flex-col overflow-hidden rounded-xl border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] shadow-[var(--studio-shadow-md)]',
         isFluid ? 'w-full min-w-0' : 'shrink-0',
       )}
       style={widthPx !== null ? { width: `${widthPx}px` } : undefined}
     >
-      {/* Informative Studio Device Chrome Bar */}
+      {/* Authentic Studio Artboard Chrome Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--studio-border)] bg-[var(--studio-surface-muted)] px-3 py-1.5 text-[11.5px] text-[var(--studio-fg-muted)]">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="flex items-center gap-1 shrink-0" aria-hidden="true">
-            <span className="h-2 w-2 rounded-full bg-rose-400/75" />
-            <span className="h-2 w-2 rounded-full bg-amber-400/75" />
-            <span className="h-2 w-2 rounded-full bg-emerald-400/75" />
-          </span>
+          <span
+            aria-hidden="true"
+            className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/15 dark:ring-white/20"
+            style={{ backgroundColor: primaryHex }}
+          />
           <span className="font-medium text-[var(--studio-fg)] truncate">
             {presetName}
           </span>
-          <span
-            className={clsx(
-              'rounded px-1.5 py-0.5 text-[10.5px] font-medium border',
-              mode === 'dark'
-                ? 'border-slate-700 bg-slate-900 text-slate-200'
-                : 'border-[var(--studio-border)] bg-[var(--studio-surface)] text-[var(--studio-fg)]',
-            )}
-          >
-            {mode === 'light' ? 'Light 亮色' : 'Dark 暗色'}
-          </span>
-          <span className="rounded border border-[var(--studio-border)] bg-[var(--studio-surface)] px-1.5 py-0.5 text-[10.5px]">
+          {onToggleMode ? (
+            <button
+              type="button"
+              onClick={onToggleMode}
+              title="点击快速切换预览明暗模式"
+              aria-label={`快速切换预览明暗模式（当前：${mode === 'light' ? 'Light 亮色' : 'Dark 暗色'}）`}
+              className={clsx(
+                'inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10.5px] font-medium border transition-colors cursor-pointer',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-ring)]',
+                mode === 'dark'
+                  ? 'border-zinc-700 bg-zinc-900 text-zinc-100 hover:bg-zinc-800'
+                  : 'border-[var(--studio-border-strong)] bg-[var(--studio-surface)] text-[var(--studio-fg)] hover:bg-[var(--studio-hover)]',
+              )}
+            >
+              {mode === 'light' ? <Sun size={11} /> : <Moon size={11} />}
+              <span>{mode === 'light' ? 'Light 亮色' : 'Dark 暗色'}</span>
+            </button>
+          ) : (
+            <span
+              className={clsx(
+                'inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10.5px] font-medium border',
+                mode === 'dark'
+                  ? 'border-zinc-700 bg-zinc-900 text-zinc-100'
+                  : 'border-[var(--studio-border-strong)] bg-[var(--studio-surface)] text-[var(--studio-fg)]',
+              )}
+            >
+              {mode === 'light' ? <Sun size={11} /> : <Moon size={11} />}
+              <span>{mode === 'light' ? 'Light 亮色' : 'Dark 暗色'}</span>
+            </span>
+          )}
+          <span className="rounded border border-[var(--studio-border)] bg-[var(--studio-surface)] px-1.5 py-0.5 text-[10.5px] text-[var(--studio-fg-muted)]">
             {ecosystemName}
           </span>
         </div>
@@ -120,7 +145,7 @@ function PreviewViewportFrame({
             className={clsx(
               'rounded px-1.5 py-0.5 text-[10.5px] tabular-nums',
               diffCount > 0
-                ? 'bg-[var(--studio-accent-soft)] text-[var(--studio-accent-soft-fg)] font-medium'
+                ? 'border border-[var(--studio-border)] bg-[var(--studio-accent-soft)] text-[var(--studio-accent-soft-fg)] font-medium'
                 : 'text-[var(--studio-fg-subtle)]',
             )}
           >
@@ -165,6 +190,7 @@ export function PreviewStage({ config, resolved }: PreviewStageProps) {
   const activeTab = useFormeStore((s) => s.activeTab);
   const viewport = useFormeStore((s) => s.viewport);
   const splitCompare = useFormeStore((s) => s.splitCompare);
+  const updateConfig = useFormeStore((s) => s.updateConfig);
 
   const splitActive = splitCompare && SPLIT_COMPARE_TABS.has(activeTab);
   const vpMeta =
@@ -182,7 +208,7 @@ export function PreviewStage({ config, resolved }: PreviewStageProps) {
   const isFluid = vpMeta.widthPx === null;
 
   return (
-    <main className="flex-1 min-w-0 h-full overflow-auto bg-[var(--studio-canvas)] p-3 sm:p-4 lg:p-5">
+    <main className="flex-1 min-w-0 h-full overflow-auto bg-[var(--studio-canvas)] studio-dot-grid p-3 sm:p-4 lg:p-5">
       <div
         className={clsx(
           'mx-auto',
@@ -208,6 +234,15 @@ export function PreviewStage({ config, resolved }: PreviewStageProps) {
             ecosystemName={ecosystemName}
             diffCount={diffCount}
             splitActive={splitActive}
+            primaryHex={resolved[mode].scales.primary.steps[9]}
+            onToggleMode={
+              !splitActive
+                ? () =>
+                    updateConfig({
+                      color: { mode: config.color.mode === 'light' ? 'dark' : 'light' },
+                    })
+                : undefined
+            }
           />
         ))}
       </div>

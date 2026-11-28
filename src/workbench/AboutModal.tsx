@@ -62,10 +62,10 @@ export function AboutModal({ config, resolved }: AboutModalProps) {
       onOpenChange={(open) => setViewState({ aboutOpen: open })}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px]" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 max-h-[86vh] w-[min(94vw,680px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-[var(--studio-border)] bg-[var(--studio-surface)] p-6 text-[var(--studio-fg)] text-[13px] shadow-[var(--studio-shadow-lg)] focus:outline-none">
-          {/* Header */}
-          <div className="flex items-start justify-between gap-4">
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] studio-fade-in" />
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 flex max-h-[86vh] w-[min(94vw,680px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border border-[var(--studio-border-strong)] bg-[var(--studio-elevated)] p-0 text-[var(--studio-fg)] text-[13px] shadow-[var(--studio-shadow-lg)] studio-pop-in focus:outline-none">
+          {/* Fixed Header */}
+          <div className="shrink-0 flex items-start justify-between gap-4 border-b border-[var(--studio-border)] px-6 pt-5 pb-3.5">
             <div className="flex items-center gap-3.5">
               <FormeLogo size="lg" accentColor={accentColor} />
               <div>
@@ -90,11 +90,12 @@ export function AboutModal({ config, resolved }: AboutModalProps) {
             </Dialog.Close>
           </div>
 
-          <div className="mt-5 space-y-5">
+          {/* Scrollable Body */}
+          <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4 space-y-4">
             {/* Core Standards */}
             <section className="space-y-2">
               <h3 className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--studio-fg-muted)]">
-                <Sparkles size={13.5} className="text-[var(--studio-accent)]" />
+                <Sparkles size={13.5} className="text-[var(--studio-fg)]" />
                 核心标准与引擎能力
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -106,7 +107,7 @@ export function AboutModal({ config, resolved }: AboutModalProps) {
                     <div className="flex items-center gap-1.5 text-[12.5px] font-semibold">
                       <CheckCircle2
                         size={13.5}
-                        className="shrink-0 text-[var(--studio-accent)]"
+                        className="shrink-0 text-[var(--studio-fg)]"
                       />
                       <span>{item.title}</span>
                     </div>
@@ -121,7 +122,7 @@ export function AboutModal({ config, resolved }: AboutModalProps) {
             {/* 12+ Ecosystem Targets */}
             <section className="space-y-2">
               <h3 className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--studio-fg-muted)]">
-                <Layers size={13.5} className="text-[var(--studio-accent)]" />
+                <Layers size={13.5} className="text-[var(--studio-fg)]" />
                 支持 {ecosystems.length}+ 前端生态与样式适配器（含 UnoCSS）
               </h3>
               <div className="flex flex-wrap gap-1.5">
@@ -149,7 +150,7 @@ export function AboutModal({ config, resolved }: AboutModalProps) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <section className="rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface-muted)] p-3 space-y-2">
                 <h3 className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--studio-fg)]">
-                  <Keyboard size={13.5} className="text-[var(--studio-accent)]" />
+                  <Keyboard size={13.5} className="text-[var(--studio-fg)]" />
                   键盘快捷键
                 </h3>
                 <ul className="space-y-1.5 text-[12px]">
@@ -176,7 +177,7 @@ export function AboutModal({ config, resolved }: AboutModalProps) {
 
               <section className="rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface-muted)] p-3 space-y-2">
                 <h3 className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--studio-fg)]">
-                  <Lock size={13.5} className="text-emerald-600" />
+                  <Lock size={13.5} className="text-[var(--studio-success-fg)]" />
                   100% 本地运行与隐私保护
                 </h3>
                 <p className="text-[11.5px] leading-relaxed text-[var(--studio-fg-muted)]">
@@ -190,7 +191,7 @@ export function AboutModal({ config, resolved }: AboutModalProps) {
             {/* Acknowledgments */}
             <section className="space-y-2">
               <h3 className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--studio-fg-muted)]">
-                <ShieldCheck size={13.5} className="text-[var(--studio-accent)]" />
+                <ShieldCheck size={13.5} className="text-[var(--studio-fg)]" />
                 灵感来源与开源社区致谢
               </h3>
               <div className="flex flex-wrap gap-1.5">
@@ -206,13 +207,13 @@ export function AboutModal({ config, resolved }: AboutModalProps) {
             </section>
           </div>
 
-          {/* Footer */}
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--studio-border)] pt-4">
+          {/* Fixed Footer */}
+          <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--studio-border)] bg-[var(--studio-surface-muted)] px-6 py-3.5">
             <a
               href="https://github.com/haoch1/forme"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--studio-border)] bg-[var(--studio-surface-muted)] px-3 py-1.5 text-[12px] font-medium text-[var(--studio-fg)] hover:bg-[var(--studio-hover)]"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] px-3 py-1.5 text-[12px] font-medium text-[var(--studio-fg)] hover:bg-[var(--studio-hover)]"
             >
               <span>GitHub: haoch1/forme</span>
               <ExternalLink size={12.5} />

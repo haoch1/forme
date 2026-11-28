@@ -30,7 +30,7 @@ export interface QuickPanelProps {
 
 const ECOSYSTEM_OPTIONS = Object.values(ECOSYSTEM_META).map((eco) => ({
   value: eco.id,
-  label: `${eco.name} · ${eco.shortName}`,
+  label: eco.id === 'universal' ? '通用 CSS 变量 (Universal)' : eco.name,
 }));
 
 const MODE_OPTIONS: readonly { value: ColorMode; label: string }[] = [
