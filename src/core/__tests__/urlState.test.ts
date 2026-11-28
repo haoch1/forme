@@ -78,7 +78,7 @@ describe('URL Hash State, Diffs, and Zustand Store', () => {
     expect(useFormeStore.getState().historyPast.length).toBeGreaterThan(0);
 
     useFormeStore.getState().undo();
-    expect(useFormeStore.getState().config.meta.projectName).toBe('Linear Precision');
+    expect(useFormeStore.getState().config.meta.projectName).toBe('Forme Cloud');
 
     useFormeStore.getState().redo();
     expect(useFormeStore.getState().config.meta.projectName).toBe('Edited Name');

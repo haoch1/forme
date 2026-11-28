@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BRAND_SWATCHES,
   PRESETS,
   auditThemeContrast,
   autoFixContrast,
@@ -158,10 +159,52 @@ describe('OKLCH color math & gamut mapping', () => {
       'telemetry',
     ] as const;
     for (const style of styles) {
-      const palette = generateChartPalette({ l: 0.55, c: 0.2, h: 260 }, style, 'light');
-      expect(palette).toHaveLength(8);
-      expect(new Set(palette).size).toBe(8);
+      for (const mode of ['light', 'dark'] as const) {
+        const chromaPalette = generateChartPalette({ l: 0.55, c: 0.2, h: 260 }, style, mode);
+        expect(chromaPalette).toHaveLength(8);
+        expect(new Set(chromaPalette).size).toBe(8);
+
+        const inkPalette = generateChartPalette({ l: 0.22, c: 0.008, h: 260 }, style, mode);
+        expect(inkPalette).toHaveLength(8);
+        expect(new Set(inkPalette).size).toBe(8);
+      }
     }
+
+    // Verify chromatic brand-derived chart palette stays strictly 8 unique colors across hue wheel
+    for (let hue = 0; hue < 360; hue += 30) {
+      for (const mode of ['light', 'dark'] as const) {
+        const p = generateChartPalette({ l: 0.48, c: 0.12, h: hue }, 'brand-derived', mode);
+        expect(new Set(p).size).toBe(8);
+      }
+    }
+  });
+
+  it('supports refined graphite ink primary seeds with light/dark inversion', () => {
+    const inkSeed = { l: 0.22, c: 0.008, h: 260 };
+    const light = generateScale(inkSeed, 'light');
+    const dark = generateScale(inkSeed, 'dark');
+
+    expect(getRelativeLuminance(light.steps[1])).toBeGreaterThan(
+      getRelativeLuminance(light.steps[9]),
+    );
+    expect(getRelativeLuminance(light.steps[9])).toBeGreaterThan(
+      getRelativeLuminance(light.steps[12]),
+    );
+    // Hover step 10 is slightly softer charcoal than step 9 in light mode
+    expect(getRelativeLuminance(light.steps[10])).toBeGreaterThan(
+      getRelativeLuminance(light.steps[9]),
+    );
+    expect(pickAccessibleTextColor(light.steps[9])).toBe('#ffffff');
+
+    // Dark mode cleanly inverts to luminous zinc with ink text
+    expect(getRelativeLuminance(dark.steps[1])).toBeLessThan(
+      getRelativeLuminance(dark.steps[12]),
+    );
+    expect(pickAccessibleTextColor(dark.steps[9])).toBe('#09090b');
+
+    expect(BRAND_SWATCHES).toHaveLength(18);
+    expect(BRAND_SWATCHES[0].hex).toBe('#18181b');
+    expect(new Set(BRAND_SWATCHES.map((s) => s.hex)).size).toBe(18);
   });
 });
 
@@ -188,7 +231,17 @@ describe('WCAG 2.1, APCA SAPC, contrast audit, and autoFixContrast', () => {
     expect(pickAccessibleTextColor('#1e1b4b')).toBe('#ffffff');
   });
 
-  it('audits emerald-fintech at AAA cleanly and auto-fixes failing AA/AAA configs', () => {
+  it('audits swiss-linear at AA and emerald-fintech at AAA cleanly and auto-fixes failing AA/AAA configs', () => {
+    const swiss = getPresetById('swiss-linear')!;
+    const swissAudit = auditThemeContrast(
+      resolveDesignSystem(swiss.config),
+      'AA',
+    );
+    expect(swissAudit.lightPairs).toHaveLength(15);
+    expect(swissAudit.darkPairs).toHaveLength(15);
+    expect(swissAudit.failedCount).toBe(0);
+    expect(swissAudit.score).toBe(100);
+
     const fintech = getPresetById('emerald-fintech')!;
     const fintechAudit = auditThemeContrast(
       resolveDesignSystem(fintech.config),

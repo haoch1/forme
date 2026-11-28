@@ -481,24 +481,24 @@ function makeSwatch(id: string, name: string, hex: string): BrandSwatch {
 }
 
 export const BRAND_SWATCHES: readonly BrandSwatch[] = [
-  makeSwatch('indigo', '深空靛蓝', '#4f46e5'),
-  makeSwatch('cobalt', '企业钴蓝', '#1677ff'),
-  makeSwatch('azure', '晴空天青', '#0284c7'),
-  makeSwatch('cyan', '终端青蓝', '#0891b2'),
-  makeSwatch('teal', '深海青碧', '#0d9488'),
-  makeSwatch('emerald', '翡翠金融绿', '#059669'),
-  makeSwatch('jade', '竹韵青绿', '#15803d'),
-  makeSwatch('lime', '新锐青柠', '#65a30d'),
-  makeSwatch('amber', '琥珀流金', '#d97706'),
-  makeSwatch('tangerine', '活力橘橙', '#ea580c'),
-  makeSwatch('vermilion', '朱砂赤红', '#dc2626'),
-  makeSwatch('crimson', '绯红玫瑰', '#e11d48'),
-  makeSwatch('magenta', '霓虹洋红', '#db2777'),
-  makeSwatch('plum', '梅子紫红', '#9333ea'),
-  makeSwatch('violet', '电子罗兰', '#7c3aed'),
-  makeSwatch('terracotta', '赤陶人文', '#b4432c'),
-  makeSwatch('graphite', '石墨炭黑', '#334155'),
   makeSwatch('obsidian', '玄石深墨', '#18181b'),
+  makeSwatch('graphite', '石墨灰蓝', '#334155'),
+  makeSwatch('navy', '商务深蓝', '#1e40af'),
+  makeSwatch('indigo', '企业靛蓝', '#3748a8'),
+  makeSwatch('steel-cyan', '冷钢青', '#155e75'),
+  makeSwatch('pine', '松林深绿', '#166534'),
+  makeSwatch('deep-teal', '深海松石', '#115e59'),
+  makeSwatch('terracotta', '暖陶棕', '#8c4230'),
+  makeSwatch('bronze', '古铜琥珀', '#92400e'),
+  makeSwatch('smoked-plum', '烟熏梅紫', '#5b21b6'),
+  makeSwatch('cobalt', '静谧钴蓝', '#2b5cb8'),
+  makeSwatch('cerulean', '深海天青', '#1d6f96'),
+  makeSwatch('celadon', '青瓷雅绿', '#2d6a56'),
+  makeSwatch('olive', '橄榄深绿', '#4d6b2a'),
+  makeSwatch('ochre', '赭石暖金', '#a16207'),
+  makeSwatch('vermilion', '刊物朱砂', '#a8382b'),
+  makeSwatch('berry', '浆果玫瑰', '#9f2c50'),
+  makeSwatch('slate-violet', '雾蓝紫', '#4f4b9c'),
 ];
 
 export interface IconLibraryMeta {
@@ -609,7 +609,7 @@ export const SURFACE_PARADIGMS: Record<SurfaceParadigm, SurfaceParadigmMeta> = {
 export const BASE_DEFAULT_CONFIG: FormeConfig = {
   schemaVersion: 2,
   meta: {
-    projectName: 'Forme Workspace',
+    projectName: 'Forme Cloud',
     presetId: 'swiss-linear',
     ecosystem: 'tailwind-v4',
     framework: 'react',
@@ -617,11 +617,11 @@ export const BASE_DEFAULT_CONFIG: FormeConfig = {
   color: {
     mode: 'light',
     darkStrategy: 'slate',
-    primary: { l: 0.52, c: 0.21, h: 266 },
+    primary: { l: 0.22, c: 0.008, h: 260 },
     harmony: 'monochrome',
-    neutralTint: 'slate',
+    neutralTint: 'zinc',
     surfaceContrast: 'balanced',
-    semanticStyle: 'standard',
+    semanticStyle: 'soft',
     chartPalette: 'brand-derived',
   },
   typography: {

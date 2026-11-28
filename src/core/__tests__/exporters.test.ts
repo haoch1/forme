@@ -98,7 +98,7 @@ describe('Presets, Token Resolver & Exporters', () => {
     const resolved = resolveDesignSystem(config);
     const md = exportDesignSpecMarkdown(config, resolved);
 
-    expect(md).toContain('# Linear Precision');
+    expect(md).toContain('# Forme Cloud');
     expect(md).toContain('WCAG 2.1 + APCA');
     expect(md).toContain('AI 编程助手协作指令');
     expect(md).not.toContain('${prefix}');

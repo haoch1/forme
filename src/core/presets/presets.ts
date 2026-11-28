@@ -44,15 +44,15 @@ export const PRESETS: readonly PresetDefinition[] = [
     lineage: 'Linear / Vercel / Swiss Grid',
     tags: ['极简', '精密线框', 'Tailwind v4', 'SaaS'],
     config: buildPreset('swiss-linear', {
-      meta: { projectName: 'Linear Precision', ecosystem: 'tailwind-v4', framework: 'react' },
+      meta: { projectName: 'Forme Cloud', ecosystem: 'tailwind-v4', framework: 'react' },
       color: {
         mode: 'light',
         darkStrategy: 'slate',
-        primary: { l: 0.52, c: 0.21, h: 266 },
+        primary: { l: 0.22, c: 0.008, h: 260 },
         harmony: 'monochrome',
-        neutralTint: 'slate',
+        neutralTint: 'zinc',
         surfaceContrast: 'balanced',
-        semanticStyle: 'standard',
+        semanticStyle: 'soft',
         chartPalette: 'brand-derived',
       },
       typography: {
@@ -91,8 +91,8 @@ export const PRESETS: readonly PresetDefinition[] = [
       color: {
         mode: 'light',
         darkStrategy: 'slate',
-        primary: { l: 0.56, c: 0.2, h: 256 },
-        harmony: 'analogous',
+        primary: { l: 0.48, c: 0.14, h: 254 },
+        harmony: 'monochrome',
         neutralTint: 'zinc',
         surfaceContrast: 'balanced',
         semanticStyle: 'standard',
@@ -144,9 +144,9 @@ export const PRESETS: readonly PresetDefinition[] = [
       color: {
         mode: 'light',
         darkStrategy: 'tinted',
-        primary: { l: 0.58, c: 0.19, h: 286 },
+        primary: { l: 0.48, c: 0.11, h: 270 },
         harmony: 'analogous',
-        neutralTint: 'mauve',
+        neutralTint: 'zinc',
         surfaceContrast: 'balanced',
         semanticStyle: 'soft',
         chartPalette: 'brand-derived',
@@ -199,7 +199,7 @@ export const PRESETS: readonly PresetDefinition[] = [
       color: {
         mode: 'light',
         darkStrategy: 'warm',
-        primary: { l: 0.51, c: 0.16, h: 30 },
+        primary: { l: 0.43, c: 0.095, h: 32 },
         harmony: 'complementary',
         neutralTint: 'stone',
         surfaceContrast: 'low',
@@ -256,11 +256,11 @@ export const PRESETS: readonly PresetDefinition[] = [
       color: {
         mode: 'light',
         darkStrategy: 'slate',
-        primary: { l: 0.55, c: 0.17, h: 224 },
+        primary: { l: 0.47, c: 0.11, h: 234 },
         harmony: 'split-complementary',
         neutralTint: 'slate',
         surfaceContrast: 'high',
-        semanticStyle: 'vivid',
+        semanticStyle: 'standard',
         chartPalette: 'telemetry',
       },
       typography: {
@@ -315,11 +315,11 @@ export const PRESETS: readonly PresetDefinition[] = [
       color: {
         mode: 'light',
         darkStrategy: 'tinted',
-        primary: { l: 0.55, c: 0.21, h: 278 },
+        primary: { l: 0.48, c: 0.135, h: 268 },
         harmony: 'analogous',
-        neutralTint: 'brand-subtle',
+        neutralTint: 'zinc',
         surfaceContrast: 'balanced',
-        semanticStyle: 'standard',
+        semanticStyle: 'soft',
         chartPalette: 'brand-derived',
       },
       typography: {
@@ -368,11 +368,11 @@ export const PRESETS: readonly PresetDefinition[] = [
       color: {
         mode: 'light',
         darkStrategy: 'oled',
-        primary: { l: 0.58, c: 0.23, h: 28 },
+        primary: { l: 0.5, c: 0.155, h: 26 },
         harmony: 'complementary',
         neutralTint: 'pure',
         surfaceContrast: 'high',
-        semanticStyle: 'vivid',
+        semanticStyle: 'standard',
         chartPalette: 'okabe-ito',
       },
       typography: {
@@ -419,12 +419,12 @@ export const PRESETS: readonly PresetDefinition[] = [
       color: {
         mode: 'light',
         darkStrategy: 'midnight',
-        primary: { l: 0.58, c: 0.19, h: 238 },
+        primary: { l: 0.49, c: 0.115, h: 242 },
         harmony: 'analogous',
-        neutralTint: 'brand-rich',
+        neutralTint: 'brand-subtle',
         surfaceContrast: 'balanced',
-        semanticStyle: 'vivid',
-        chartPalette: 'telemetry',
+        semanticStyle: 'soft',
+        chartPalette: 'brand-derived',
       },
       typography: {
         latinFont: 'geist',
@@ -466,12 +466,12 @@ export const PRESETS: readonly PresetDefinition[] = [
       color: {
         mode: 'dark',
         darkStrategy: 'midnight',
-        primary: { l: 0.68, c: 0.16, h: 205 },
+        primary: { l: 0.72, c: 0.095, h: 215 },
         harmony: 'split-complementary',
         neutralTint: 'slate',
         surfaceContrast: 'balanced',
-        semanticStyle: 'vivid',
-        chartPalette: 'telemetry',
+        semanticStyle: 'standard',
+        chartPalette: 'brand-derived',
       },
       typography: {
         latinFont: 'geist',
@@ -518,7 +518,7 @@ export const PRESETS: readonly PresetDefinition[] = [
       color: {
         mode: 'light',
         darkStrategy: 'slate',
-        primary: { l: 0.41, c: 0.15, h: 160 },
+        primary: { l: 0.39, c: 0.11, h: 162 },
         harmony: 'monochrome',
         neutralTint: 'zinc',
         surfaceContrast: 'high',
@@ -567,7 +567,7 @@ export const PRESETS: readonly PresetDefinition[] = [
       color: {
         mode: 'light',
         darkStrategy: 'warm',
-        primary: { l: 0.5, c: 0.11, h: 148 },
+        primary: { l: 0.44, c: 0.075, h: 154 },
         harmony: 'analogous',
         neutralTint: 'stone',
         surfaceContrast: 'low',
@@ -614,19 +614,19 @@ export const PRESETS: readonly PresetDefinition[] = [
     id: 'vibrant-studio',
     name: '活力消费',
     englishName: 'Vibrant Studio',
-    tagline: '高饱和洋红主色、胶囊圆角与渐变动效，点亮创意与消费级应用',
+    tagline: '精炼莓果玫瑰主色、胶囊圆角与轻盈动效，点亮创意与消费级应用',
     lineage: 'Spotify / Arc / Naive UI',
-    tags: ['胶囊圆角', '高饱和', 'Naive UI', 'Vue 3'],
+    tags: ['胶囊圆角', '莓果玫瑰', 'Naive UI', 'Vue 3'],
     config: buildPreset('vibrant-studio', {
       meta: { projectName: 'Vibrant Creative', ecosystem: 'naive', framework: 'vue' },
       color: {
         mode: 'light',
         darkStrategy: 'tinted',
-        primary: { l: 0.56, c: 0.23, h: 350 },
-        harmony: 'triadic',
-        neutralTint: 'mauve',
+        primary: { l: 0.5, c: 0.15, h: 352 },
+        harmony: 'analogous',
+        neutralTint: 'zinc',
         surfaceContrast: 'balanced',
-        semanticStyle: 'vivid',
+        semanticStyle: 'soft',
         chartPalette: 'brand-derived',
       },
       typography: {
@@ -679,57 +679,41 @@ function pickOne<T>(items: readonly T[]): T {
  * while preserving the user's current ecosystem, framework, and project name.
  */
 export function generateRandomHarmoniousConfig(current: FormeConfig): FormeConfig {
-  const swatch = pickOne(BRAND_SWATCHES.slice(0, 16));
-  const hueJitter = (Math.random() - 0.5) * 14;
+  const commercialSwatches = BRAND_SWATCHES.slice(2, 16);
+  const swatch = pickOne(commercialSwatches);
+  const hueJitter = (Math.random() - 0.5) * 10;
   const primary = {
-    l: Math.round((0.5 + Math.random() * 0.1) * 1000) / 1000,
-    c: Math.round(Math.max(0.12, Math.min(0.24, swatch.oklch.c)) * 1000) / 1000,
+    l: Math.round((0.43 + Math.random() * 0.08) * 1000) / 1000,
+    c: Math.round(Math.max(0.06, Math.min(0.15, swatch.oklch.c)) * 1000) / 1000,
     h: Math.round(((swatch.oklch.h + hueJitter + 360) % 360) * 10) / 10,
   };
 
   const paradigm = pickOne([
     'bordered',
+    'bordered',
     'elevated',
     'flat',
     'tinted',
     'glass',
-    'brutalist',
   ] as const);
 
-  const isBrutalist = paradigm === 'brutalist';
-  const radius = isBrutalist
-    ? 'none'
-    : pickOne(['xs', 'sm', 'md', 'lg', 'xl'] as const);
+  const radius = pickOne(['xs', 'sm', 'md', 'lg'] as const);
 
-  const elevation = isBrutalist
-    ? 'hard'
-    : paradigm === 'flat'
+  const elevation =
+    paradigm === 'flat'
       ? 'none'
       : paradigm === 'elevated' || paradigm === 'glass'
-        ? pickOne(['balanced', 'deep', 'colored'] as const)
-        : pickOne(['none', 'subtle', 'balanced'] as const);
+        ? pickOne(['subtle', 'balanced'] as const)
+        : pickOne(['none', 'subtle'] as const);
 
   return mergeConfig(current, {
     color: {
       primary,
-      harmony: pickOne([
-        'monochrome',
-        'analogous',
-        'complementary',
-        'split-complementary',
-        'triadic',
-      ] as const),
-      neutralTint: isBrutalist
-        ? 'pure'
-        : pickOne(['slate', 'zinc', 'stone', 'mauve', 'brand-subtle'] as const),
-      darkStrategy: pickOne(['slate', 'tinted', 'warm', 'midnight'] as const),
-      chartPalette: pickOne([
-        'brand-derived',
-        'enterprise',
-        'okabe-ito',
-        'editorial',
-        'telemetry',
-      ] as const),
+      harmony: pickOne(['monochrome', 'monochrome', 'analogous'] as const),
+      neutralTint: pickOne(['zinc', 'zinc', 'slate', 'stone', 'pure'] as const),
+      darkStrategy: pickOne(['slate', 'warm', 'midnight'] as const),
+      semanticStyle: pickOne(['soft', 'standard'] as const),
+      chartPalette: pickOne(['brand-derived', 'enterprise', 'editorial'] as const),
     },
     typography: {
       latinFont: pickOne([
@@ -739,23 +723,21 @@ export function generateRandomHarmoniousConfig(current: FormeConfig): FormeConfi
         'ibm-plex-sans',
         'newsreader',
       ] as const),
-      headingWeight: isBrutalist ? 800 : pickOne([600, 700] as const),
+      headingWeight: pickOne([600, 700] as const),
     },
     surface: {
       paradigm,
       radius,
-      borderWidth: isBrutalist ? 2 : 1,
-      borderContrast: isBrutalist ? 'strong' : pickOne(['subtle', 'standard'] as const),
+      borderWidth: 1,
+      borderContrast: pickOne(['subtle', 'standard'] as const),
       elevation,
-      focusRing: isBrutalist ? 'double' : pickOne(['offset', 'glow'] as const),
+      focusRing: pickOne(['offset', 'glow'] as const),
     },
     iconMotion: {
-      motionProfile: pickOne(['snappy', 'smooth', 'spring', 'calm'] as const),
+      motionProfile: pickOne(['snappy', 'smooth', 'calm'] as const),
     },
     components: {
-      buttonVariant: isBrutalist
-        ? 'solid'
-        : pickOne(['solid', 'soft', 'gradient', 'shadowed'] as const),
+      buttonVariant: pickOne(['solid', 'soft', 'outline'] as const),
       tabStyle: pickOne(['underline', 'pill', 'card', 'ghost'] as const),
     },
   });

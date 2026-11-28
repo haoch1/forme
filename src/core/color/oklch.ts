@@ -355,12 +355,20 @@ export function generateScale(
   const h = normalizeHue(seed.h);
   const c = clamp(seed.c, 0, 0.36);
   const baseL = clamp(seed.l, 0.2, 0.9);
+  const isInkSeed = c <= 0.035 && baseL <= 0.35;
 
   if (mode === 'light') {
-    const l9 = opts.preserveSeedLightness ? clamp(baseL, 0.25, 0.88) : clamp(baseL, 0.36, 0.84);
-    const l10 = clamp(l9 - 0.055, 0.26, 0.78);
+    const l9 = isInkSeed
+      ? clamp(baseL, 0.21, 0.35)
+      : opts.preserveSeedLightness
+        ? clamp(baseL, 0.25, 0.88)
+        : clamp(baseL, 0.36, 0.84);
+    const l10 = isInkSeed
+      ? clamp(l9 + 0.065, 0.27, 0.42)
+      : clamp(l9 - 0.055, 0.26, 0.78);
     // Keep step 11 dark enough for readable AA text on light surfaces even for bright hues.
-    const l11 = clamp(Math.min(0.46, l9 * 0.78), 0.34, 0.46);
+    const l11 = isInkSeed ? 0.28 : clamp(Math.min(0.46, l9 * 0.78), 0.34, 0.46);
+    const l12 = isInkSeed ? 0.14 : 0.25;
     const c11 = clamp(c * 0.88, 0, 0.22);
 
     const recipes: Record<ScaleStep, OklchColor> = {
@@ -375,17 +383,26 @@ export function generateScale(
       9: { l: l9, c, h },
       10: { l: l10, c: Math.min(0.35, c * 1.04), h },
       11: { l: l11, c: c11, h },
-      12: { l: 0.25, c: Math.min(c * 0.55, 0.11), h },
+      12: { l: l12, c: Math.min(c * 0.55, 0.11), h },
     };
     return buildScaleFromRecipes(recipes, 'light', seed);
   }
 
-  const l9 = opts.preserveSeedLightness
-    ? clamp(baseL, 0.35, 0.88)
-    : clamp(baseL < 0.48 ? baseL + 0.1 : baseL, 0.48, 0.82);
-  const c9 = opts.preserveDarkChroma ? c : c * 0.96;
-  const l10 = clamp(l9 + 0.055, 0.54, 0.88);
-  const l11 = clamp(Math.max(0.75, l9 + 0.18), 0.75, 0.84);
+  const l9 = isInkSeed
+    ? 0.91
+    : opts.preserveSeedLightness
+      ? clamp(baseL, 0.35, 0.88)
+      : clamp(baseL < 0.48 ? baseL + 0.1 : baseL, 0.48, 0.82);
+  const c9 = isInkSeed
+    ? opts.preserveDarkChroma
+      ? c
+      : Math.min(c * 0.85, 0.015)
+    : opts.preserveDarkChroma
+      ? c
+      : c * 0.96;
+  const l10 = isInkSeed ? 0.84 : clamp(l9 + 0.055, 0.54, 0.88);
+  const l11 = isInkSeed ? 0.82 : clamp(Math.max(0.75, l9 + 0.18), 0.75, 0.84);
+  const l12 = isInkSeed ? 0.96 : 0.935;
 
   const recipes: Record<ScaleStep, OklchColor> = {
     1: { l: 0.135, c: c * 0.1, h },
@@ -399,7 +416,7 @@ export function generateScale(
     9: { l: l9, c: c9, h },
     10: { l: l10, c: c9 * 1.02, h },
     11: { l: l11, c: Math.min(c * 0.78, 0.19), h },
-    12: { l: 0.935, c: Math.min(c * 0.26, 0.06), h },
+    12: { l: l12, c: Math.min(c * 0.26, 0.06), h },
   };
   return buildScaleFromRecipes(recipes, 'dark', seed);
 }
@@ -565,10 +582,16 @@ export function deriveSecondarySeed(
   const h = normalizeHue(primary.h);
   switch (harmony) {
     case 'monochrome': {
+      const isAchromatic = primary.c <= 0.035;
       const shiftedL = primary.l > 0.55 ? primary.l - 0.12 : primary.l + 0.12;
       return {
         l: roundTo(clamp(shiftedL, 0.36, 0.74), 3),
-        c: roundTo(clamp(primary.c * 0.62, 0.03, 0.2), 3),
+        c: roundTo(
+          isAchromatic
+            ? clamp(primary.c, 0, 0.025)
+            : clamp(primary.c * 0.62, 0.03, 0.2),
+          3,
+        ),
         h,
       };
     }
@@ -609,10 +632,10 @@ const SEMANTIC_SEEDS: Record<
   }
 > = {
   standard: {
-    success: { l: 0.57, c: 0.165, h: 152 },
-    warning: { l: 0.72, c: 0.17, h: 74 },
-    danger: { l: 0.57, c: 0.215, h: 25 },
-    info: { l: 0.58, c: 0.175, h: 242 },
+    success: { l: 0.51, c: 0.125, h: 152 },
+    warning: { l: 0.72, c: 0.13, h: 74 },
+    danger: { l: 0.52, c: 0.16, h: 25 },
+    info: { l: 0.52, c: 0.13, h: 242 },
   },
   vivid: {
     success: { l: 0.61, c: 0.205, h: 149 },
@@ -621,10 +644,10 @@ const SEMANTIC_SEEDS: Record<
     info: { l: 0.61, c: 0.215, h: 245 },
   },
   soft: {
-    success: { l: 0.6, c: 0.115, h: 155 },
+    success: { l: 0.5, c: 0.11, h: 155 },
     warning: { l: 0.74, c: 0.12, h: 76 },
-    danger: { l: 0.6, c: 0.15, h: 22 },
-    info: { l: 0.61, c: 0.125, h: 238 },
+    danger: { l: 0.51, c: 0.14, h: 22 },
+    info: { l: 0.51, c: 0.115, h: 240 },
   },
   'high-contrast': {
     success: { l: 0.41, c: 0.155, h: 152 },
@@ -655,7 +678,6 @@ export function generateChartPalette(
   style: ChartPaletteStyle,
   mode: ColorMode,
 ): [string, string, string, string, string, string, string, string] {
-  const l = mode === 'light' ? 0.58 : 0.69;
   const h0 = normalizeHue(primary.h);
 
   const okabeItoLight = [
@@ -687,25 +709,72 @@ export function generateChartPalette(
   let specs: OklchColor[];
   switch (style) {
     case 'brand-derived': {
-      const c = clamp(Math.max(primary.c, 0.14), 0.13, 0.21);
-      const offsets = [0, 46, 138, 208, 286, 86, 174, 324];
-      specs = offsets.map((offset, idx) => ({
-        l: mode === 'light' ? (idx % 2 === 0 ? 0.56 : 0.63) : idx % 2 === 0 ? 0.72 : 0.65,
-        c: idx === 0 ? clamp(primary.c, 0.12, 0.23) : c,
-        h: normalizeHue(h0 + offset),
-      }));
+      if (primary.c <= 0.04) {
+        // Architectural graphite + steel-slate + cool-neutral 8-step ramp (Vercel / Linear / Stripe Analytics)
+        specs =
+          mode === 'light'
+            ? [
+                { l: clamp(primary.l, 0.22, 0.34), c: Math.max(primary.c, 0.008), h: h0 },
+                { l: 0.47, c: 0.028, h: 252 },
+                { l: 0.52, c: 0.065, h: 245 },
+                { l: 0.56, c: 0.012, h: 260 },
+                { l: 0.54, c: 0.055, h: 190 },
+                { l: 0.58, c: 0.022, h: 68 },
+                { l: 0.67, c: 0.024, h: 250 },
+                { l: 0.37, c: 0.032, h: 248 },
+              ]
+            : [
+                { l: 0.88, c: Math.min(Math.max(primary.c, 0.006), 0.012), h: h0 },
+                { l: 0.72, c: 0.028, h: 252 },
+                { l: 0.7, c: 0.068, h: 245 },
+                { l: 0.62, c: 0.012, h: 260 },
+                { l: 0.71, c: 0.058, h: 190 },
+                { l: 0.68, c: 0.024, h: 68 },
+                { l: 0.54, c: 0.024, h: 250 },
+                { l: 0.8, c: 0.032, h: 248 },
+              ];
+      } else {
+        // Calm commercial tonal ramp anchored to primary + subtle slate/stone/steel counterparts
+        const baseC = clamp(primary.c, 0.06, 0.16);
+        const anchorL =
+          mode === 'light'
+            ? clamp(primary.l, 0.42, 0.58)
+            : clamp(Math.max(primary.l, 0.65), 0.65, 0.76);
+        specs =
+          mode === 'light'
+            ? [
+                { l: anchorL, c: baseC, h: h0 },
+                { l: 0.54, c: 0.035, h: 250 },
+                { l: 0.57, c: clamp(baseC * 0.65, 0.05, 0.11), h: normalizeHue(h0 + 24) },
+                { l: 0.66, c: clamp(baseC * 0.55, 0.045, 0.095), h: normalizeHue(h0 - 18) },
+                { l: 0.39, c: clamp(baseC * 0.78, 0.05, 0.11), h: normalizeHue(h0 + 6) },
+                { l: 0.52, c: 0.075, h: 222 },
+                { l: 0.6, c: 0.045, h: 68 },
+                { l: 0.49, c: 0.07, h: 176 },
+              ]
+            : [
+                { l: anchorL, c: clamp(baseC, 0.06, 0.15), h: h0 },
+                { l: 0.68, c: 0.035, h: 250 },
+                { l: 0.72, c: clamp(baseC * 0.65, 0.05, 0.11), h: normalizeHue(h0 + 24) },
+                { l: 0.79, c: clamp(baseC * 0.55, 0.045, 0.095), h: normalizeHue(h0 - 18) },
+                { l: 0.56, c: clamp(baseC * 0.78, 0.05, 0.11), h: normalizeHue(h0 + 6) },
+                { l: 0.7, c: 0.078, h: 222 },
+                { l: 0.74, c: 0.048, h: 68 },
+                { l: 0.67, c: 0.072, h: 176 },
+              ];
+      }
       break;
     }
     case 'enterprise':
       specs = [
-        { l, c: 0.17, h: 252 },
-        { l: mode === 'light' ? 0.61 : 0.72, c: 0.16, h: 175 },
-        { l: mode === 'light' ? 0.68 : 0.75, c: 0.16, h: 72 },
-        { l, c: 0.18, h: 302 },
-        { l, c: 0.18, h: 24 },
-        { l: mode === 'light' ? 0.62 : 0.73, c: 0.15, h: 210 },
-        { l: mode === 'light' ? 0.63 : 0.74, c: 0.17, h: 138 },
-        { l: mode === 'light' ? 0.54 : 0.66, c: 0.04, h: 248 },
+        { l: mode === 'light' ? 0.52 : 0.69, c: 0.135, h: 252 },
+        { l: mode === 'light' ? 0.56 : 0.72, c: 0.115, h: 175 },
+        { l: mode === 'light' ? 0.64 : 0.75, c: 0.12, h: 72 },
+        { l: mode === 'light' ? 0.53 : 0.7, c: 0.125, h: 286 },
+        { l: mode === 'light' ? 0.54 : 0.69, c: 0.14, h: 24 },
+        { l: mode === 'light' ? 0.57 : 0.73, c: 0.11, h: 215 },
+        { l: mode === 'light' ? 0.58 : 0.73, c: 0.115, h: 145 },
+        { l: mode === 'light' ? 0.52 : 0.66, c: 0.03, h: 248 },
       ];
       break;
     case 'editorial':
